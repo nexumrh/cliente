@@ -776,6 +776,9 @@ async function telaPre(id){
   const Q=new URLSearchParams(location.search), qAp=Q.get('a'), qE=+Q.get('e')||0, qL=Q.get('l'), qVn=Q.get('vn');
   if(qAp){ const i=(vit.aparelhos||[]).findIndex(a=>`${a.marca} ${a.modelo} ${a.capacidade}`===qAp); if(i>=0){ $('#pAp').value=String(i); sim(); } }
   if(qE) $('#pEnt').value=qE; if(qL&&(vit.lojas||[]).some(l=>l.id===qL)) $('#pLoja').value=qL;
+  // veio do robô do WhatsApp (?wa=): o número já vem preenchido para o robô achar a pré-análise quando o cliente responder PRONTO
+  { const wa=String(Q.get('wa')||'').replace(/\D/g,'').slice(-11); if(wa.length>=10){ $('#pTel').value=wa.length===11?`(${wa.slice(0,2)}) ${wa.slice(2,7)}-${wa.slice(7)}`:`(${wa.slice(0,2)}) ${wa.slice(2,6)}-${wa.slice(6)}`;
+    $('#fPre').insertAdjacentHTML('afterbegin',`<div class="aviso ok" style="margin-top:0">Ao terminar, volte ao WhatsApp da NexumCell e responda <b>PRONTO</b>.</div>`); } }
   if(!qVn&&Q.get('ind')) $('#fPre').insertAdjacentHTML('afterbegin',`<div class="aviso ok" style="margin-top:0">Você foi indicado por um cliente NexumCell. Preencha seus dados para ver a resposta na hora.</div>`);
   if(qVn) $('#fPre').insertAdjacentHTML('afterbegin',`<div class="aviso ok" style="margin-top:0">Simulação enviada por <b>${esc(qVn)}</b>. Preencha seus dados para ver a resposta na hora.</div>`);
   $('#fPre').addEventListener('submit',async e=>{ e.preventDefault(); const m=$('#pMsg'); m.textContent='';
