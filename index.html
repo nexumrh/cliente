@@ -425,7 +425,7 @@ async function entrar(){
     if(fb){ const a=await DB.get('acessos',await chaveAcesso(cpf,nasc,tel)); tokens=a?.tokens||[]; }
     else { const d=demoLer(); tokens=Object.values(d.vendas||{}).filter(v=>v.clienteCpf===cpf&&v.cliente?.nasc===nasc&&onlyDig((v.cliente?.telefones||[])[0]).slice(-4)===tel&&v.aparelhoToken).map(v=>v.aparelhoToken); }
     if(!tokens.length){ S.falhas++; if(S.falhas>=5){ S.bloqAte=Date.now()+60000; S.falhas=0; } $('#lBtn').disabled=false; return msg.textContent='Não encontramos contrato com esses dados. Confira e tente de novo.'; }
-    S.tokens=tokens; sessionStorage.setItem('nxc_cli',JSON.stringify(tokens)); await telaContratos();
+    S.tokens=tokens; sessionStorage.setItem('nxc_cli',JSON.stringify(tokens)); try{ sessionStorage.setItem('nxc_cpf',cpf); localStorage.getItem('nxc_lembrar')&&localStorage.setItem('nxc_cpf',cpf); }catch(e){} await telaContratos();
   }catch(e){ console.error(e); msg.textContent='Não foi possível entrar agora. Verifique a internet e tente de novo.'; $('#lBtn').disabled=false; }
 }
 /* Pagar parcela de outra pessoa: compartilha o PIX copia-e-cola da parcela, que qualquer um pode pagar. */
@@ -1154,16 +1154,17 @@ function formPromessa(tk){
 /* ---------- carnê digital (todas as parcelas em aberto, com PIX de cada uma) ---------- */
 function carne(tk){
   const ap=S.aps[tk], ps=(ap.parcelas||[]).filter(p=>!p.pago), N=(ap.parcelas||[]).length, desc=+ap.descontoPct||0;
+  const cpfPag=(()=>{ let c=''; try{ c=sessionStorage.getItem('nxc_cpf')||localStorage.getItem('nxc_cpf')||''; }catch(e){} c=String(c).replace(/\D/g,''); return c.length===11?c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):''; })();
   const blocos=ps.map(p=>{ let cod=''; try{ cod=brcode(ap,+p.valor,`NXC${ap.vendaNumero}P${p.n}`)||''; }catch(e){}
     let qr=''; try{ if(cod){ const q=qrcode(0,'M'); q.addData(cod); q.make(); qr=q.createSvgTag({cellSize:2,margin:1,scalable:true}); } }catch(e){}
     return `<div class="bl"><div class="esq"><b>${esc(ap.recebedor||'NexumCell')}</b><span>Contrato nº ${esc(ap.vendaNumero)}</span><span>Parcela <b>${p.n}/${N}</b></span><span>Vencimento <b>${fmtD(p.venc)}</b></span><span class="vl">${brl(p.valor)}</span></div>
-      <div class="dir"><div class="info"><b>${esc(ap.clienteNome||'')}</b> · ${esc((ap.marca||'')+' '+(ap.modelo||''))}<br>Parcela ${p.n} de ${N} · vence em <b>${fmtD(p.venc)}</b> · valor <b>${brl(p.valor)}</b>${desc?`<br>Pagando até o dia anterior ao vencimento: <b>${brl(p.valor*(1-desc/100))}</b> (${desc}% de desconto, pelo app)`:''}<br>Depois do vencimento: multa de ${ap.multaPct||0}% + juros de ${String(ap.moraDiaPct||0).replace('.',',')}% ao dia.
+      <div class="dir"><div class="info"><b>${esc(ap.clienteNome||'')}</b>${cpfPag?` · CPF ${cpfPag}`:''} · ${esc((ap.marca||'')+' '+(ap.modelo||''))}<br>Parcela ${p.n} de ${N} · vence em <b>${fmtD(p.venc)}</b> · valor <b>${brl(p.valor)}</b>${desc?`<br>Pagando até o dia anterior ao vencimento: <b>${brl(p.valor*(1-desc/100))}</b> (${desc}% de desconto, pelo app)`:''}<br>Depois do vencimento: multa de ${ap.multaPct||0}% + juros de ${String(ap.moraDiaPct||0).replace('.',',')}% ao dia.
         ${cod?`<div class="cod">PIX copia e cola: ${esc(cod)}</div>`:''}${p.asaasLink?`<div class="cod">Boleto: ${esc(p.asaasLink)}</div>`:''}</div>${qr?`<div class="qr">${qr}<small>PIX</small></div>`:''}</div></div>`; }).join('');
   const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Carnê — contrato ${esc(ap.vendaNumero)}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:A4;margin:10mm}body{font-family:Arial,sans-serif;color:#111;margin:14px}h1{font-size:17px;margin:0 0 4px}.sub{color:#555;font-size:12px;margin-bottom:12px}
     .bl{display:flex;border:1px dashed #888;margin-bottom:8px;page-break-inside:avoid;font-size:11.5px}.esq{width:150px;border-right:1px dashed #888;padding:8px;display:flex;flex-direction:column;gap:3px}.esq .vl{font-size:16px;font-weight:bold;margin-top:4px}
     .dir{flex:1;display:flex;gap:8px;padding:8px}.info{flex:1;line-height:1.5}.cod{font-family:monospace;font-size:8.5px;word-break:break-all;color:#333;margin-top:4px}.qr{width:96px;text-align:center}.qr svg{width:96px;height:96px}.qr small{display:block;color:#555}
     button{padding:10px 16px;margin:10px 0;font-size:15px}@media print{button{display:none}}</style></head><body>
-    <h1>Carnê — ${esc((ap.marca||'')+' '+(ap.modelo||''))} · contrato nº ${esc(ap.vendaNumero)}</h1><div class="sub">${esc(ap.lojaNome||'')}${ap.lojaTelefone?' · '+esc(ap.lojaTelefone):''} · ${ps.length} parcela(s) em aberto · gerado em ${new Date().toLocaleString('pt-BR')}</div>
+    <h1>Carnê — ${esc((ap.marca||'')+' '+(ap.modelo||''))} · contrato nº ${esc(ap.vendaNumero)}</h1><div class="sub">Pagador: ${esc(ap.clienteNome||'')}${cpfPag?' · CPF '+cpfPag:''} · ${esc(ap.lojaNome||'')}${ap.lojaTelefone?' · '+esc(ap.lojaTelefone):''} · ${ps.length} parcela(s) em aberto · gerado em ${new Date().toLocaleString('pt-BR')}</div>
     <button onclick="print()">Imprimir / salvar em PDF</button>${blocos}<p class="sub">Os valores podem mudar se houver atraso, acordo ou troca do vencimento. Confira sempre no app antes de pagar.</p></body></html>`;
   const w=window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank'); if(!w) toast('Permita abrir janelas para baixar o carnê','err');
 }
