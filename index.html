@@ -985,7 +985,11 @@ async function telaRemota(tk){
     try{ if(S.preServ) await apiRemota({acao:'enviar',token:tk,dados,frente:F.frente,verso:F.verso||'',selfie:F.selfie,mosaico:F.mosaico||'',vidaMov:D.vidaMov??null,aceite:true});
       $('#app').innerHTML=`<div class="card center"><div class="ic ok">${svg('<path d="M20 6 9 17l-5-5"/>')}</div><h2>Enviado para análise!</h2><p>A ${esc(info.loja||'loja')} recebeu seus documentos.</p>
         <ul class="rm-list" style="text-align:left"><li><span class="e">${rmI('clock')}</span><div><b>Resposta em poucos minutos</b><span>A análise começa agora.</span></div></li><li><span class="e">${rmI('chat')}</span><div><b>Fique de olho no WhatsApp</b><span>${info.vendedor?esc(info.vendedor)+' chama':'O vendedor chama'} você no número ${esc(D.telefone)}.</span></div></li></ul>
-        <p class="small muted">Proposta nº ${esc(String(info.numero))}${DEMO?' · demonstração (nada foi enviado)':''}. Pode fechar esta página.</p></div>`;
+        <p class="small muted">Proposta nº ${esc(String(info.numero))}${DEMO?' · demonstração (nada foi enviado)':''}. Esta página mostra o resultado assim que sair.</p><div id="rmRes"></div></div>`;
+      // o resultado aparece aqui sozinho (aprovação do sistema ou da NexumCell)
+      if(S.preServ){ let n=0; const ver=async()=>{ if(!$('#rmRes')||n++>240) return; try{ const r=await apiRemota({acao:'ver',token:tk}); const box=$('#rmRes');
+          if(r.aprovado&&box){ box.innerHTML=`<div class="card" style="margin-top:14px;border-color:#BBF7D0;background:#F0FDF4;text-align:left"><b style="color:#166534;font-size:17px">Crédito aprovado!</b>${r.aprovado.limite?`<p style="margin:6px 0 0">Limite pré-aprovado de <b>${brl(r.aprovado.limite)}</b>${r.aprovado.entradaPct?`, com entrada a partir de <b>${r.aprovado.entradaPct}%</b>`:''}.</p>`:''}<p class="small muted" style="margin:6px 0 0">${esc(info.vendedor||'A loja')} vai falar com você pelo WhatsApp para escolher o aparelho e assinar o contrato.</p></div>`; return; }
+          if(r.reprovado&&box){ box.innerHTML='<div class="card" style="margin-top:14px;text-align:left"><b>Análise concluída</b><p class="small muted" style="margin:6px 0 0">Não foi possível aprovar o crédito agora. A loja vai entrar em contato pelo WhatsApp.</p></div>'; return; } }catch(e){} setTimeout(ver,15000); }; setTimeout(ver,5000); }
     }catch(err){ m.textContent=err.doServidor?err.message:'Não foi possível enviar agora. Verifique a internet e tente de novo.'; b.disabled=false; b.textContent='Enviar para análise'; } };
   const des=()=>{ pararCam(); $('#app').innerHTML=topo()+TELAS[passo](); window.scrollTo({top:0,behavior:'smooth'});
     $('#rProx')?.addEventListener('click',()=>{ guardar(); if(passo===5) D.ok=$('#rOk').checked; const e=passo?validar():''; if(e){ $('#rMsg').textContent=e; return; } if(passo===5) return enviar(); passo++; des(); });
@@ -1741,7 +1745,10 @@ async function verBiometria(tk){
     <p class="small muted" style="margin-top:12px;text-align:left">Esta foto foi tirada na compra para confirmar que foi você quem contratou (cláusula 6 do contrato, Lei 13.709/2018). Ela é usada só para identificação e prevenção a fraude. Para pedir informações ou a exclusão, use <b>Meus dados (LGPD)</b>.</p>`;
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-bio]'); if(b){ e.preventDefault(); verBiometria(b.dataset.bio); } });
+
+/* QR do cliente (biometria ?bio= e vídeo ?vid=): página só para a leitura, sem rodapé, idioma ou atalhos do site */
+if(/[?&](bio|vid)=/.test(location.search)){ document.body.classList.add('qr-only'); document.head.insertAdjacentHTML('beforeend','<style>body.qr-only .rodape-site,body.qr-only #chatBtn,body.qr-only #chatP,body.qr-only #lang,body.qr-only [data-lang],body.qr-only .lang-btn{display:none!important}</style>'); }
 </script>
-<p class="center small" style="margin:26px 0 18px"><a href="privacidade.html" style="color:inherit">Política de privacidade</a> · <a href="termos.html" style="color:inherit">Termos de uso</a> · <a href="ouvidoria.html" style="color:inherit">Ouvidoria</a> · <a href="seja-cliente.html" style="color:inherit">Seja cliente</a></p>
+<p class="center small rodape-site" style="margin:26px 0 18px"><a href="privacidade.html" style="color:inherit">Política de privacidade</a> · <a href="termos.html" style="color:inherit">Termos de uso</a> · <a href="ouvidoria.html" style="color:inherit">Ouvidoria</a> · <a href="seja-cliente.html" style="color:inherit">Seja cliente</a></p>
 </body>
 </html>
