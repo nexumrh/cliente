@@ -633,6 +633,7 @@ function cardContrato(ap){
       ${abertas.length?`<button class="btn sm" data-carne="${tk}">Baixar carnê</button>`:''}
       ${!encerrado&&!ap.vencAlterado?`<button class="btn sm" data-pedido="${tk}" data-tipo="VENCIMENTO">Mudar dia do vencimento</button>`:''}
       <button class="btn sm" data-pedido="${tk}" data-tipo="LGPD">Meus dados (LGPD)</button>
+      <button class="btn sm" data-bio="${tk}">Minha biometria facial</button>
       <a class="btn sm" href="?contrato=${encodeURIComponent(tk)}${DEMO?'&demo':''}" target="_blank" rel="noopener">Contrato assinado</a></div>
     <div class="aviso" style="margin-top:14px;background:#EEF3FF;border-color:#D4DEF5"><b>Suporte NexumCell</b><br><span class="small muted">Qualquer dúvida sobre o seu contrato, parcela ou aparelho é com a NexumCell, direto por aqui.</span>${zapNexum(ap)}</div>
   </div>`;
@@ -1511,6 +1512,7 @@ function aparelho3(aps){
     !enc&&!ap.vencAlterado?op(`data-pedido="${tk}" data-tipo="VENCIMENTO"`,'cal','Mudar o dia do vencimento'):'',
     !enc?op(`data-pedido="${tk}" data-tipo="DADOS"`,'editar','Atualizar telefone ou endereço'):'',
     op(`data-nxlink="?contrato=${encodeURIComponent(tk)}${DEMO?'&demo':''}"`,'doc','Contrato assinado'),
+    op(`data-bio="${tk}"`,'escudo','Minha biometria facial','A foto do rosto colhida na compra'),
     enc&&ap.status!=='CANCELADO'?op(`data-termo="${tk}"`,'check','Termo de quitação'):'',
     op(`data-abrir="${tk}"`,'info','Todos os detalhes do contrato','Pedidos, pontos, avaliação e mais'),
     !enc&&!roubo?op(`data-roubo="${tk}"`,'alerta','Comunicar roubo, furto ou perda','O aparelho é travado na hora','dg'):'',
@@ -1721,6 +1723,23 @@ if('serviceWorker' in navigator && location.protocol==='https:') navigator.servi
   if(S.tokens.length) await telaContratos(); else telaLogin();
   traduzirNo(document.body);
 })();
+
+/* ---------- biometria facial da venda: o cliente vê a foto do rosto colhida na compra ---------- */
+async function verBiometria(tk){
+  const ap=S.aps?.[tk]||{};
+  openModal(`<h2>Minha biometria facial</h2><p class="muted" style="margin-top:-4px">Contrato nº ${esc(ap.vendaNumero||'')}${ap.lojaNome?' · '+esc(ap.lojaNome):''}</p><div id="bioBox" class="center" style="padding:20px 0">Carregando…</div>`);
+  let r=null;
+  try{
+    if(DEMO) r={ok:true,selfie:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="360"><rect width="300" height="360" fill="#E8EEF9"/><circle cx="150" cy="140" r="62" fill="#9FB3D9"/><rect x="60" y="225" width="180" height="120" rx="60" fill="#9FB3D9"/><text x="150" y="30" font-family="Arial" font-size="15" text-anchor="middle" fill="#334">Demonstração</text></svg>'),em:ap.criadoEm||Date.now(),confianca:92};
+    else { const sv=servCli(ap); if(!sv) throw new Error('sem servidor'); const x=await fetch(sv+'/api/cliente-app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'biometria',token:tk})}); r=await x.json(); if(!x.ok) throw new Error(r.erro||'erro'); }
+  }catch(e){ const b=$('#bioBox'); if(b) b.innerHTML='<p class="muted">Não foi possível carregar a biometria agora. Tente de novo mais tarde ou fale com o Suporte NexumCell.</p>'; return; }
+  const box=$('#bioBox'); if(!box) return;
+  if(!r.selfie){ box.innerHTML=`<p class="muted">${r.apagada?'A foto da biometria deste contrato foi apagada, conforme a política de proteção de dados.':'Não há foto de biometria guardada para este contrato.'}</p>`; return; }
+  box.innerHTML=`<img src="${esc(r.selfie)}" alt="Foto da biometria facial" style="width:220px;max-width:80%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block;margin:0 auto">
+    <div class="kv3" style="margin-top:14px;text-align:left"><div><span>Colhida em</span><b>${r.em?fmtDT(r.em):'—'}</b></div>${r.confianca!=null?`<div><span>Conferência com o documento</span><b class="ok">Aprovada (${esc(String(r.confianca))}%)</b></div>`:''}</div>
+    <p class="small muted" style="margin-top:12px;text-align:left">Esta foto foi tirada na compra para confirmar que foi você quem contratou (cláusula 6 do contrato, Lei 13.709/2018). Ela é usada só para identificação e prevenção a fraude. Para pedir informações ou a exclusão, use <b>Meus dados (LGPD)</b>.</p>`;
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-bio]'); if(b){ e.preventDefault(); verBiometria(b.dataset.bio); } });
 </script>
 <p class="center small" style="margin:26px 0 18px"><a href="privacidade.html" style="color:inherit">Política de privacidade</a> · <a href="termos.html" style="color:inherit">Termos de uso</a> · <a href="ouvidoria.html" style="color:inherit">Ouvidoria</a> · <a href="seja-cliente.html" style="color:inherit">Seja cliente</a></p>
 </body>
