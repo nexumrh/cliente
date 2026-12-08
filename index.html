@@ -785,7 +785,7 @@ async function telaPre(id){
     if(!$('#pOk').checked) return m.textContent='Marque a autorização para continuar.';
     $('#pBtn').disabled=true;
     try{ const dados={nome:$('#pNome').value.trim().slice(0,120),cpf,nasc:$('#pNasc').value,telefone:tel,cidade:$('#pCid').value.trim(),renda:+$('#pRenda').value||0,profissao:$('#pProf').value.trim(),
-        aparelho:a?`${a.marca} ${a.modelo} ${a.capacidade}`:'',entrada:+$('#pEnt').value||0,lojaId:loja.id||'',lojaNome:loja.nome||'',aceiteLgpd:true,status:'NOVA',criadoEm:Date.now(),...(Q.get('v')?{vendedorUid:Q.get('v'),vendedorNome:qVn||''}:{}),...(/^N[A-Z]{7}$/.test(String(Q.get('ind')||'').toUpperCase())?{indicadoPor:Q.get('ind').toUpperCase()}:{})};
+        aparelho:a?`${a.marca} ${a.modelo} ${a.capacidade}`:'',entrada:+$('#pEnt').value||0,lojaId:loja.id||'',lojaNome:loja.nome||'',aceiteLgpd:true,status:'NOVA',criadoEm:Date.now(),...(Q.get('v')?{vendedorUid:Q.get('v'),vendedorNome:qVn||''}:{}),...(/^N[A-Z]{7}$/.test(String(Q.get('ind')||'').toUpperCase())?{indicadoPor:Q.get('ind').toUpperCase()}:{}),...(Q.get('c')?{comercialUid:Q.get('c')}:{}),...(window.nxUtm&&window.nxUtm().source?{utm:window.nxUtm()}:{})};
       const id=S.preServ?(await apiPre({acao:'enviar',...dados})).id:await DB.add('preanalises',dados);
       history.replaceState(null,'',`?pre=${id}${DEMO?'&demo':''}`);
       if(S.preServ){ toast('Pré-análise enviada!','ok'); return telaPre(id); }   // resposta automática já aparece na tela
