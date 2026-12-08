@@ -1,70 +1,166 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sua proposta · NexumCell</title><meta name="robots" content="noindex">
-<link rel="icon" href="favicon.ico">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sua proposta · NexumCell</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0A1733">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0A1733;--bg:#F4F4F8;--line:#E2E1EC;--txt:#1B1A2E;--mut:#696784;--pri:#1A5CFF;--gold:#E2B33B;--ok:#0E8A5F;--bad:#B91C1C;--f:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-*{box-sizing:border-box}body{margin:0;font-family:var(--f);color:var(--txt);background:var(--bg);line-height:1.5}
-header{background:var(--ink);color:#fff;padding:18px 16px 26px}.w{max-width:680px;margin:0 auto}
-.logo{font-weight:800;letter-spacing:.06em}.logo b{color:var(--gold)}h1{font-size:26px;margin:10px 0 4px}header p{margin:0;opacity:.85}
-main{padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
-table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border-bottom:1px solid var(--line)}td.r{text-align:right;white-space:nowrap}
-.tot td{font-weight:800;border:0}.cond{background:var(--ink);color:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px}.cond b{color:var(--gold);font-size:22px}
-.btn{display:block;width:100%;border:0;border-radius:14px;font:700 16px var(--f);padding:15px;cursor:pointer;margin-top:10px}.sim{background:var(--ok);color:#fff}.nao{background:#fff;color:var(--bad);border:2px solid #F3C4C4}.pdf{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.mut{color:var(--mut);font-size:13px}.fim{text-align:center;padding:26px 16px}.fim .ic{font-size:46px}textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
+:root{--ink:#0A1733;--ink2:#13234A;--bg:#F3F5F9;--card:#fff;--line:#E6E9F0;--txt:#0F172A;--mut:#64708A;--pri:#1A5CFF;--pri2:#144CDB;--ok:#0E8A5F;--okbg:#E9F7F1;--bad:#D93036;--badbg:#FDECEC;--r:16px;--f:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:var(--f);color:var(--txt);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.top{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.top:before{content:"";position:absolute;inset:-45% -25% auto auto;width:560px;height:560px;background:radial-gradient(closest-side,rgba(26,92,255,.42),rgba(26,92,255,0));pointer-events:none}
+.w{max-width:620px;margin:0 auto;padding:0 18px;position:relative}
+.bar{display:flex;justify-content:space-between;align-items:center;height:62px}
+.logo{display:flex;align-items:center;gap:8px}.logo img{height:22px;width:auto;display:block}.logo i{width:2px;height:22px;background:#2B7BFF;border-radius:2px}.logo span{font-size:19px;font-weight:600;color:#8FB4FF;line-height:1}
+.seg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.78);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:5px 10px;border-radius:999px}
+.hero{padding:12px 0 34px}.hero small{color:rgba(255,255,255,.62);font-size:13px}.hero h1{font-size:26px;line-height:1.2;margin:6px 0 12px;font-weight:700;letter-spacing:-.02em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff}.chip.az{background:rgba(143,180,255,.18);color:#C9DAFF}
+.steps{display:flex;gap:6px;margin:-18px 0 16px;position:relative;z-index:1}
+.st{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 8px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(15,23,42,.05);min-width:0}
+.st i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:#EEF0F5;color:var(--mut);flex:none}
+.st.ok i{background:var(--ok);color:#fff}.st.at{color:var(--txt);border-color:#C9D7FF;font-weight:600}.st.at i{background:var(--pri);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:0 0 14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.ct{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;gap:10px}.ct h2{font-size:15px;margin:0;font-weight:600}.ct span{font-size:12px;color:var(--mut)}
+.dev{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.dev .ic{width:48px;height:48px;border-radius:12px;background:#EEF3FF;display:grid;place-items:center;flex:none}
+.dev b{display:block;font-size:16px;font-weight:600}.dev small{color:var(--mut)}.dev .v{margin-left:auto;font-weight:600;white-space:nowrap}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px;border-bottom:1px dashed var(--line)}.ln:last-child{border-bottom:0}.ln>span:first-child{color:var(--mut)}.ln>span:last-child{font-weight:500;text-align:right;white-space:nowrap}
+.ln.tot{border-top:1px solid var(--line);border-bottom:0;margin-top:4px;padding-top:12px;font-size:15px}.ln.tot span{color:var(--txt)!important;font-weight:700!important}
+.tag{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:#F1F3F8;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.pay{background:linear-gradient(135deg,var(--ink) 0%,var(--ink2) 100%);color:#fff;border:0}.pay .ct h2{color:#fff}.pay .ct span{color:rgba(255,255,255,.6)}
+.big{display:flex;align-items:baseline;gap:8px;margin:2px 0 14px;flex-wrap:wrap}.big b{font-size:32px;letter-spacing:-.02em;font-weight:700}.big span{color:rgba(255,255,255,.7)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kv{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}.kv small{display:block;color:rgba(255,255,255,.6);font-size:12px}.kv b{font-size:15px;font-weight:600}
+.cet{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#F5F8FF;border:1px solid #DCE6FF;border-radius:12px;padding:12px 14px;margin-top:10px}.cet small{display:block;color:var(--mut);font-size:12px}.cet b{font-size:15px}
+.nota{font-size:12px;color:var(--mut);margin:10px 0 0;line-height:1.55}
+.feat{display:grid;gap:14px}.ft{display:flex;gap:12px;align-items:flex-start;font-size:14px}.ft .ic{width:34px;height:34px;border-radius:10px;background:#EEF3FF;display:grid;place-items:center;flex:none}.ft b{display:block;font-weight:600}.ft small{color:var(--mut)}
+.lnk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--txt);font:600 14px var(--f);cursor:pointer;text-decoration:none}.lnk:hover{background:#F8F9FC}
+.acts{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5}
+.acts .w{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.b{height:52px;border-radius:12px;border:0;font:600 15px var(--f);cursor:pointer;transition:background .15s,opacity .15s}.b:disabled{opacity:.55;cursor:default}
+.b.p{background:var(--pri);color:#fff}.b.p:hover{background:var(--pri2)}.b.s{background:#fff;color:var(--txt);border:1px solid var(--line)}.b.ok{background:var(--ok);color:#fff}.b.x{background:var(--bad);color:#fff}
+.legal{font-size:12px;color:var(--mut);text-align:center;margin:18px 0 0;line-height:1.6}
+.res{text-align:center;padding:28px 18px}.res .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px}.res h2{margin:0 0 6px;font-size:20px;font-weight:700}.res p{margin:0;color:var(--mut)}
+.pix{text-align:center}.pix img{width:208px;height:208px;border-radius:12px;border:1px solid var(--line);padding:8px;background:#fff;margin:8px auto 12px;display:block}
+.cola{display:flex;gap:8px;align-items:center;background:#F6F7FB;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin:4px 0 12px}.cola code{flex:1;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.cola button{height:36px;border:0;border-radius:9px;background:var(--pri);color:#fff;font:600 13px var(--f);padding:0 14px;cursor:pointer;white-space:nowrap}
+.esp{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#8A5A00;background:#FFF6E0;border-radius:999px;padding:6px 12px}.esp i{width:8px;height:8px;border-radius:50%;background:#E2A400;animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.sk{background:linear-gradient(90deg,#EDEFF4 0%,#F6F7FA 50%,#EDEFF4 100%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px}@keyframes sh{to{background-position:-200% 0}}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,23,51,.45);animation:fd .15s}
+.sheet .in{background:#fff;width:100%;max-width:620px;border-radius:20px 20px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+.sheet .hd{width:40px;height:4px;border-radius:4px;background:#D9DDE6;margin:0 auto 16px}.sheet h3{margin:0 0 6px;font-size:18px}.sheet p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.mot{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.mot button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font:500 13px var(--f);cursor:pointer;color:var(--txt)}.mot button.on{border-color:var(--pri);background:#EEF3FF;color:var(--pri)}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:14px var(--f);resize:none;outline:none}textarea:focus{border-color:var(--pri)}
+.sheet .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@keyframes up{from{transform:translateY(30px);opacity:0}}@keyframes fd{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+@media(max-width:400px){.st{font-size:11px;padding:8px 6px}.big b{font-size:28px}}
+@media(min-width:700px){.hero h1{font-size:30px}}
 </style></head><body>
-<header><div class="w"><div class="logo">NEXUM<b>CELL</b></div><h1 id="tt">Sua proposta</h1><p id="st">Carregando…</p></div></header>
-<main class="w" id="app"></main>
+<div class="top"><div class="w"><div class="bar"><div class="logo"><img src="logo-nexum.webp" alt="NEXUM"><i></i><span>CELL</span></div><span class="seg"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Ambiente seguro</span></div>
+  <div class="hero" id="hero"><small>Proposta de compra</small><h1>Carregando a sua proposta…</h1></div></div></div>
+<main class="w" id="app"><div class="steps"></div><div class="card"><div class="sk" style="height:18px;width:40%;margin-bottom:14px"></div><div class="sk" style="height:48px;margin-bottom:10px"></div><div class="sk" style="height:14px;width:70%"></div></div><div class="card"><div class="sk" style="height:110px"></div></div></main>
+<div id="acts"></div>
 <script src="nexumcell-config.js"></script>
 <script>
 (function(){
   const $=s=>document.querySelector(s), esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const brl=n=>'R$ '+(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.'), dt=iso=>String(iso||'').slice(0,10).split('-').reverse().join('/');
-  const pc=x=>(Number(x)||0).toFixed(2).replace('.',',')+'%';
+  const brl=n=>'R$ '+(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.'), dt=iso=>String(iso||'').slice(0,10).split('-').reverse().join('/'), pc=x=>(Number(x)||0).toFixed(2).replace('.',',')+'%';
   const t=new URLSearchParams(location.search).get('t')||'', API=String(window.NEXUMCELL_SERVIDOR||'').replace(/\/$/,'');
-  const chamar=async(d)=>{ const r=await fetch(API+'/api/comercial-cliente',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t,...d})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.erro||'Não foi possível agora.'); return j; };
-  let P=null;
-  function pdf(){
-    const go=()=>{ const J=window.jspdf.jsPDF, d=new J({unit:'mm',format:'a4'}); let y=18;
-      d.setFillColor(10,23,51); d.rect(0,0,210,30,'F'); d.setTextColor(255,255,255); d.setFontSize(16); d.text(`${P.empresa} · Proposta nº ${P.numero}`,15,18); d.setFontSize(10); d.text(`Emitida em ${new Date(P.enviadaEm).toLocaleDateString('pt-BR')} · válida por 3 dias`,15,25);
-      d.setTextColor(20,20,30); y=42; d.setFontSize(11); d.text(`Cliente: ${P.nome}${P.cpf?' · CPF '+P.cpf:''}`,15,y); y+=10;
-      P.itens.forEach(i=>{ d.text(i.nome.slice(0,80),15,y); d.text(brl(i.valor),195,y,{align:'right'}); y+=7; }); d.line(15,y-3,195,y-3);
-      d.setFontSize(12); d.text('Total',15,y+3); d.text(brl(P.total),195,y+3,{align:'right'}); y+=14;
-      d.setFontSize(11); d.text(`Entrada: ${brl(P.entrada)}`,15,y); y+=7; d.text(`Parcelas: ${P.n}x de ${brl(P.parcela)} (1º vencimento ${dt(P.venc)})`,15,y); y+=7; d.text(`Total a prazo: ${brl(P.totalPrazo)}`,15,y); y+=7;
-      if(P.fin){ d.text(`Valor financiado: ${brl(P.fin.financiado)} · juros ${pc(P.fin.iam)} a.m. (${pc(P.fin.iaa)} a.a.) · IOF est. ${brl(P.fin.iof)}`,15,y); y+=7; d.setFont(undefined,'bold'); d.text(`CET: ${pc(P.fin.cetM)} ao mês · ${pc(P.fin.cetA)} ao ano`,15,y); d.setFont(undefined,'normal'); y+=7; }
-      d.text(P.modalidade==='ENVIO'?'Entrega: envio com o app NexumCell já instalado (trava do aparelho).':'Entrega: pela loja parceira, com instalação do app NexumCell.',15,y); y+=12;
-      d.setFontSize(9); d.setTextColor(90); d.text(d.splitTextToSize('O aparelho é vendido a prazo com o app NexumCell (trava por falta de pagamento, conforme o contrato). O contrato completo é enviado para assinatura antes do envio. Pagando até o vencimento você tem desconto em cada parcela. O seguro, quando escolhido, é contratado à parte com a seguradora.',180),15,y);
-      d.save(`proposta-nexumcell-${P.numero}.pdf`); };
-    if(window.jspdf?.jsPDF) return go(); const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload=go; document.head.appendChild(s); }
-  function pixHtml(x){ return `<div class="card" style="text-align:center"><h2 style="margin:0 0 4px">Pague a entrada pelo PIX</h2><p style="margin:0 0 10px">Valor: <b>${brl(x.valor)}</b> · vale até ${dt(x.venc)}</p>${x.qr?`<img src="data:image/png;base64,${x.qr}" alt="QR Code PIX" style="width:220px;height:220px">`:''}
-      ${x.copiaECola?`<textarea readonly rows="3" style="margin-top:8px;font-size:12px">${esc(x.copiaECola)}</textarea><button class="btn sim" id="bCopia">Copiar o PIX copia e cola</button>`:''}${x.link?`<a class="btn pdf" style="text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir a cobrança</a>`:''}
-      <p class="mut">Assim que o pagamento cair, a loja instala o app NexumCell, manda o contrato para você assinar e envia o celular. Você recebe a confirmação no WhatsApp.</p></div>`; }
-  function ligaPix(){ const b=$('#bCopia'); if(b) b.onclick=()=>{ const tx=document.querySelector('textarea[readonly]'); (navigator.clipboard?navigator.clipboard.writeText(tx.value):Promise.reject()).catch(()=>{tx.select();document.execCommand('copy');}); b.textContent='Copiado!'; setTimeout(()=>b.textContent='Copiar o PIX copia e cola',2000); }; }
-  function fim(ic,tit,txt){ $('#app').innerHTML=`<div class="card fim"><div class="ic">${ic}</div><h2>${tit}</h2><p>${txt}</p></div>`; }
-  async function iniciar(){
-    if(!t||!API){ $('#st').textContent='Link inválido.'; return; }
-    try{ P=await chamar({acao:'proposta',qr:true}); }catch(e){ $('#st').textContent=e.message; return; }
-    $('#tt').textContent=`Olá, ${String(P.nome).split(' ')[0]}! Esta é a sua proposta`; $('#st').textContent=`Proposta nº ${P.numero} · ${P.empresa}`;
-    const corpo=`<div class="card"><table>${P.itens.map(i=>`<tr><td>${esc(i.nome)}</td><td class="r">${brl(i.valor)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="r">${brl(P.total)}</td></tr></table></div>
-      <div class="cond">Entrada <b>${brl(P.entrada)}</b><br>+ <b>${P.n}x de ${brl(P.parcela)}</b><div class="mut" style="color:#C9D4EE">1º vencimento ${dt(P.venc)} · total a prazo ${brl(P.totalPrazo)}</div></div>
-      ${P.fin?`<div class="card"><h2 style="margin:0 0 8px;font-size:16px">Custos do crédito</h2><table>
-        <tr><td>Valor financiado</td><td class="r">${brl(P.fin.financiado)}</td></tr>
-        <tr><td>Taxa de juros</td><td class="r">${pc(P.fin.iam)} ao mês · ${pc(P.fin.iaa)} ao ano</td></tr>
-        <tr><td>IOF (estimado)</td><td class="r">${brl(P.fin.iof)}</td></tr>
-        <tr class="tot"><td>Custo Efetivo Total (CET)</td><td class="r">${pc(P.fin.cetM)} ao mês · ${pc(P.fin.cetA)} ao ano</td></tr></table>
-        <p class="mut" style="margin:8px 0 0">O CET reúne juros e encargos do financiamento. Os mesmos números aparecem no contrato.</p></div>`:''}
-      <p class="mut">${P.modalidade==='ENVIO'?'O celular é enviado com o app NexumCell já instalado. Antes do envio você recebe o contrato para assinar pelo celular.':'A loja entrega o celular e instala o app NexumCell na hora.'} Pagando até o vencimento, você tem desconto em cada parcela.</p>
-      <button class="btn pdf" id="bPdf">Baixar a proposta em PDF</button>`;
-    if(P.resposta==='CONCORDO'){ $('#app').innerHTML=corpo+(P.entradaPaga?'<div class="card fim"><div class="ic">✅</div><h2>Entrada recebida</h2><p>Agora a loja instala o app NexumCell, manda o contrato para você assinar e envia o celular.</p></div>':P.pix?pixHtml(P.pix):'<div class="card fim"><div class="ic">✅</div><h2>Você concordou com esta proposta</h2><p>O Comercial vai combinar o pagamento da entrada com você pelo WhatsApp.</p></div>'); $('#bPdf').onclick=pdf; ligaPix(); return; }
-    if(P.resposta==='NAO_CONCORDO') return fim('❌','Proposta não aceita','Esta proposta foi cancelada. Se quiser outra condição, responda no WhatsApp da NexumCell.');
-    if(P.vencida) return fim('⏰','Proposta vencida','Peça uma nova proposta ao Comercial NexumCell pelo WhatsApp.');
-    $('#app').innerHTML=corpo+`<button class="btn sim" id="bSim">Concordo</button><button class="btn nao" id="bNao">Não concordo</button>`;
-    $('#bPdf').onclick=pdf;
-    $('#bSim').onclick=async()=>{ if(!confirm('Confirmar que você concorda com esta proposta?')) return; try{ const r=await chamar({acao:'responder',concordo:true}); if(r.pix){ try{ P=await chamar({acao:'proposta',qr:true}); }catch(e){} $('#app').innerHTML='<div class="card fim" style="padding-bottom:6px"><div class="ic">✅</div><h2>Obrigado! Falta só a entrada</h2></div>'+pixHtml(P.pix||r.pix); ligaPix(); } else fim('✅','Obrigado!','Você concordou com a proposta. Agora a loja prepara o seu celular e manda o contrato para você assinar.'); }catch(e){ alert(e.message); } };
-    $('#bNao').onclick=()=>{ $('#app').insertAdjacentHTML('beforeend','<div class="card" id="nz"><b>Conte o motivo (opcional)</b><textarea id="mot" rows="3" placeholder="Ex.: queria uma parcela menor"></textarea><button class="btn nao" id="bNao2">Confirmar: não concordo</button></div>'); $('#bNao').remove();
-      $('#bNao2').onclick=async()=>{ try{ await chamar({acao:'responder',concordo:false,motivo:$('#mot').value}); fim('👍','Tudo bem','A proposta foi cancelada. Se quiser outra condição, responda no WhatsApp que o Comercial monta uma nova.'); }catch(e){ alert(e.message); } }; };
+  const chamar=async(d)=>{ const r=await fetch(API+'/api/comercial-cliente',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t,...d})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.erro||'Não foi possível agora. Tente de novo em instantes.'); return j; };
+  const toast=m=>{ const e=document.createElement('div'); e.className='toast'; e.textContent=m; document.body.appendChild(e); setTimeout(()=>e.remove(),2200); };
+  const SV={
+    ok:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0E8A5F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    x:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D93036" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    clock:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B7791F" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    phone:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A5CFF" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
+    pix:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A5CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 9-9 9-9-9z"/><path d="m8 12 4-4 4 4-4 4z"/></svg>',
+    pen:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A5CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    truck:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A5CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4h14v12H1zM15 8h4l4 4v4h-8z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg>',
+    dl:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>'
+  };
+  const TIPO={APARELHO:'Aparelho',ACESSORIO:'Acessório',SEGURO:'Seguro',FRETE:'Frete'};
+  let P=null, poll=null;
+  function passos(at){ const L=['Escolha','Proposta','Entrada','Envio']; const el=$('.steps'); if(el) el.innerHTML=L.map((n,i)=>`<div class="st ${i<at?'ok':i===at?'at':''}"><i>${i<at?'✓':i+1}</i>${n}</div>`).join(''); }
+  function heroSet(h1,chips){ $('#hero').innerHTML=`<small>Proposta nº ${esc(P.numero)} · ${esc(P.empresa)}</small><h1>${h1}</h1><div class="chips">${chips||''}</div>`; }
+  function resumo(){
+    const ap=P.itens.find(i=>i.tipo==='APARELHO')||P.itens[0], outros=P.itens.filter(i=>i!==ap), env=P.modalidade==='ENVIO';
+    return `<div class="card"><div class="ct"><h2>Resumo do pedido</h2><span>${P.itens.length} ${P.itens.length>1?'itens':'item'}</span></div>
+      <div class="dev"><div class="ic">${SV.phone}</div><div><b>${esc(ap.nome)}</b><small>${env?'Enviado com o app NexumCell instalado':'Entregue pela loja parceira'}</small></div><div class="v">${brl(ap.valor)}</div></div>
+      ${outros.map(i=>`<div class="ln"><span>${esc(String(i.nome).replace(/^Frete · /,''))}<span class="tag">${TIPO[i.tipo]||(/^Frete/.test(i.nome)?'Frete':'Item')}</span></span><span>${brl(i.valor)}</span></div>`).join('')}
+      <div class="ln tot"><span>Total à vista</span><span>${brl(P.total)}</span></div></div>
+    <div class="card pay"><div class="ct"><h2>Como você paga</h2><span>crediário NexumCell</span></div>
+      <div class="big"><b>${P.n}x ${brl(P.parcela)}</b><span>por mês</span></div>
+      <div class="g2"><div class="kv"><small>Entrada</small><b>${brl(P.entrada)}</b></div><div class="kv"><small>1º vencimento</small><b>${dt(P.venc)}</b></div><div class="kv"><small>Total a prazo</small><b>${brl(P.totalPrazo)}</b></div><div class="kv"><small>Pagando em dia</small><b>desconto na parcela</b></div></div></div>
+    ${P.fin?`<div class="card"><div class="ct"><h2>Custos do crédito</h2><span>transparência</span></div>
+      <div class="ln"><span>Valor financiado</span><span>${brl(P.fin.financiado)}</span></div>
+      <div class="ln"><span>Taxa de juros</span><span>${pc(P.fin.iam)} a.m. · ${pc(P.fin.iaa)} a.a.</span></div>
+      <div class="ln"><span>IOF estimado</span><span>${brl(P.fin.iof)}</span></div>
+      <div class="cet"><div><small>Custo Efetivo Total (CET)</small><b>${pc(P.fin.cetM)} ao mês</b></div><b>${pc(P.fin.cetA)} ao ano</b></div>
+      <p class="nota">O CET reúne juros e encargos do financiamento. Os mesmos valores constam no contrato que você assina antes do envio.</p></div>`:''}
+    <div class="card"><div class="ct"><h2>Próximos passos</h2></div><div class="feat">
+      <div class="ft"><div class="ic">${SV.pix}</div><div><b>Pagamento da entrada pelo PIX</b><small>O código aparece nesta página e no seu WhatsApp.</small></div></div>
+      <div class="ft"><div class="ic">${SV.pen}</div><div><b>Assinatura do contrato pelo celular</b><small>Com todas as condições desta proposta.</small></div></div>
+      <div class="ft"><div class="ic">${SV.truck}</div><div><b>${env?'Entrega no seu endereço':'Retirada com a loja parceira'}</b><small>Com o app NexumCell instalado, que protege o aparelho enquanto houver parcelas.</small></div></div></div></div>
+    <button class="lnk" id="bPdf">${SV.dl} Baixar a proposta em PDF</button>
+    <p class="legal">Proposta válida por 3 dias. Ao concordar, você aceita estas condições; o contrato completo é enviado para assinatura antes da entrega.<br>${esc(P.empresa)} · seus dados são tratados conforme a LGPD.</p>`; }
+  function estado(ic,bg,tit,txt){ return `<div class="card res"><div class="ic" style="background:${bg}">${ic}</div><h2>${tit}</h2><p>${txt}</p></div>`; }
+  function pixCard(x){ return `<div class="card pix"><span class="esp"><i></i>Aguardando o pagamento da entrada</span><h2 style="margin:12px 0 2px;font-size:26px;letter-spacing:-.02em">${brl(x.valor)}</h2><p style="margin:0;color:var(--mut);font-size:13px">Pague até ${dt(x.venc)}. A confirmação é automática.</p>
+      ${x.qr?`<img src="data:image/png;base64,${x.qr}" alt="QR Code do PIX">`:'<div style="height:14px"></div>'}
+      ${x.copiaECola?`<div class="cola"><code>${esc(x.copiaECola)}</code><button id="bCopia">Copiar código</button></div>`:''}
+      ${x.link?`<a class="lnk" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir a cobrança</a>`:''}
+      <p class="nota">No app do seu banco, escolha <b>PIX copia e cola</b> (ou leia o QR Code) e confirme. Esta página atualiza sozinha quando o pagamento cair.</p></div>`; }
+  function ligaPix(){ const b=$('#bCopia'); if(b) b.onclick=()=>{ const v=P.pix.copiaECola; (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Código PIX copiado')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=v; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Código PIX copiado'); }); }; }
+  function sheet(html){ const s=document.createElement('div'); s.className='sheet'; s.innerHTML=`<div class="in"><div class="hd"></div>${html}</div>`; s.onclick=e=>{ if(e.target===s) s.remove(); }; document.body.appendChild(s); return s; }
+  function pintar(){
+    clearInterval(poll); $('#acts').innerHTML='';
+    const ap=(P.itens.find(i=>i.tipo==='APARELHO')||P.itens[0]).nome;
+    if(P.resposta==='NAO_CONCORDO'){ heroSet('Proposta cancelada'); $('#app').innerHTML='<div class="steps"></div>'+estado(SV.x,'var(--badbg)','Você não concordou com esta proposta','A venda foi cancelada. Se quiser outra condição, responda no WhatsApp da NexumCell que o Comercial monta uma nova para você.'); passos(1); return; }
+    if(P.vencida&&!P.resposta){ heroSet('Proposta vencida'); $('#app').innerHTML='<div class="steps"></div>'+estado(SV.clock,'#FFF6E0','Esta proposta venceu','Peça uma nova ao Comercial NexumCell pelo WhatsApp.'); passos(1); return; }
+    if(P.resposta==='CONCORDO'){
+      const paga=P.entradaPaga; heroSet(paga?'Entrada confirmada':'Falta só a entrada',`<span class="chip az">${P.n}x ${brl(P.parcela)}</span><span class="chip">${esc(ap)}</span>`);
+      $('#app').innerHTML='<div class="steps"></div>'+(paga?estado(SV.ok,'var(--okbg)','Tudo certo!','Recebemos a sua entrada. Agora a loja instala o app NexumCell, envia o contrato para você assinar e despacha o celular. Você acompanha tudo pelo WhatsApp.')
+        :P.pix?pixCard(P.pix):estado(SV.ok,'var(--okbg)','Você concordou com a proposta','O Comercial vai combinar o pagamento da entrada com você pelo WhatsApp.'))+resumo();
+      passos(paga?3:2); $('#bPdf').onclick=pdf; ligaPix();
+      if(!paga&&P.pix){ let n=0; poll=setInterval(async()=>{ if(++n>90) return clearInterval(poll); try{ const q=await chamar({acao:'proposta'}); if(q.entradaPaga){ P=q; pintar(); toast('Pagamento confirmado'); } }catch(e){} },8000); }
+      return; }
+    const dias=Math.max(0,Math.ceil(((P.validaAte||0)-Date.now())/864e5));
+    heroSet(`${esc(String(P.nome).split(' ')[0])}, sua proposta está pronta`,`<span class="chip az">${P.n}x ${brl(P.parcela)}</span>${P.validaAte?`<span class="chip">válida por ${dias} dia${dias===1?'':'s'}</span>`:''}`);
+    $('#app').innerHTML='<div class="steps"></div>'+resumo(); passos(1); $('#bPdf').onclick=pdf;
+    $('#acts').innerHTML=`<div class="acts"><div class="w"><button class="b s" id="bNao">Não concordo</button><button class="b p" id="bSim">Concordo com a proposta</button></div></div>`;
+    $('#bSim').onclick=()=>{ const s=sheet(`<h3>Confirmar a proposta?</h3><p><b>${esc(ap)}</b><br>Entrada de ${brl(P.entrada)} + ${P.n}x de ${brl(P.parcela)}. Em seguida você recebe o PIX da entrada.</p>
+        <div class="g"><button class="b s" id="sV">Voltar</button><button class="b ok" id="sOk">Confirmar</button></div>`);
+      $('#sV').onclick=()=>s.remove(); $('#sOk').onclick=async()=>{ const b=$('#sOk'); b.disabled=true; b.textContent='Enviando…';
+        try{ await chamar({acao:'responder',concordo:true}); s.remove(); P=await chamar({acao:'proposta',qr:true}); pintar(); window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ b.disabled=false; b.textContent='Confirmar'; toast(e.message); } }; };
+    $('#bNao').onclick=()=>{ let mot=''; const s=sheet(`<h3>Por que não concorda?</h3><p>Sua resposta ajuda o Comercial a montar uma condição melhor. Esta proposta será cancelada.</p>
+        <div class="mot">${['Parcela alta','Entrada alta','Quero outro modelo','Frete caro','Desisti da compra'].map(m=>`<button>${m}</button>`).join('')}</div><textarea id="sTx" rows="2" placeholder="Quer contar mais? (opcional)"></textarea>
+        <div class="g"><button class="b s" id="sV">Voltar</button><button class="b x" id="sOk">Não concordo</button></div>`);
+      s.querySelectorAll('.mot button').forEach(b=>b.onclick=()=>{ s.querySelectorAll('.mot button').forEach(x=>x.classList.toggle('on',x===b)); mot=b.textContent; });
+      $('#sV').onclick=()=>s.remove(); $('#sOk').onclick=async()=>{ const b=$('#sOk'); b.disabled=true;
+        try{ await chamar({acao:'responder',concordo:false,motivo:[mot,$('#sTx').value.trim()].filter(Boolean).join(' · ')}); s.remove(); P.resposta='NAO_CONCORDO'; pintar(); window.scrollTo({top:0}); }catch(e){ b.disabled=false; toast(e.message); } }; };
   }
-  iniciar();
+  async function logoPng(){ try{ const im=new Image(); im.src='logo-nexum.webp'; await im.decode(); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); return {d:c.toDataURL('image/png'),w:im.naturalWidth,h:im.naturalHeight}; }catch(e){ return null; } }
+  function pdf(){
+    const go=async()=>{ const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}), W=210, M=16; let y; const lg=await logoPng();
+      const linha=(a,b,bold)=>{ d.setFont('helvetica',bold?'bold':'normal'); d.text(a,M,y); d.text(b,W-M,y,{align:'right'}); y+=7; };
+      const sec=tt=>{ d.setFont('helvetica','bold'); d.setFontSize(9); d.setTextColor(100,112,138); d.text(tt,M,y); y+=3; d.setDrawColor(230,233,240); d.line(M,y,W-M,y); y+=6; d.setFontSize(10); d.setTextColor(15,23,42); };
+      d.setFillColor(10,23,51); d.rect(0,0,W,34,'F');
+      if(lg){ const h=7, w=h*lg.w/lg.h; d.addImage(lg.d,'PNG',M,9,w,h); d.setFillColor(43,123,255); d.rect(M+w+3,9,0.6,h,'F'); d.setTextColor(143,180,255); d.setFont('helvetica','bold'); d.setFontSize(15); d.text('CELL',M+w+6,15); }
+      else { d.setTextColor(255,255,255); d.setFont('helvetica','bold'); d.setFontSize(15); d.text('NEXUM | CELL',M,15); }
+      d.setTextColor(255,255,255); d.setFont('helvetica','normal'); d.setFontSize(10); d.text(`Proposta de compra nº ${P.numero}`,M,26); d.text(`Emitida em ${new Date(P.enviadaEm).toLocaleDateString('pt-BR')} · válida por 3 dias`,W-M,26,{align:'right'});
+      y=46; sec('CLIENTE'); d.setFont('helvetica','normal'); d.text(`${P.nome}${P.cpf?'   ·   CPF '+P.cpf:''}`,M,y); y+=12;
+      sec('ITENS'); P.itens.forEach(i=>linha(String(i.nome).slice(0,80),brl(i.valor))); d.line(M,y-3,W-M,y-3); y+=2; linha('Total à vista',brl(P.total),true); y+=6;
+      sec('CONDIÇÕES DE PAGAMENTO'); linha('Entrada',brl(P.entrada)); linha('Parcelas',`${P.n}x de ${brl(P.parcela)}`); linha('1º vencimento',dt(P.venc)); linha('Total a prazo',brl(P.totalPrazo),true); y+=6;
+      if(P.fin){ sec('CUSTOS DO CRÉDITO'); linha('Valor financiado',brl(P.fin.financiado)); linha('Taxa de juros',`${pc(P.fin.iam)} a.m. · ${pc(P.fin.iaa)} a.a.`); linha('IOF (estimado)',brl(P.fin.iof));
+        d.setFillColor(245,248,255); d.roundedRect(M-2,y-5,W-2*M+4,10,2,2,'F'); linha('Custo Efetivo Total (CET)',`${pc(P.fin.cetM)} a.m. · ${pc(P.fin.cetA)} a.a.`,true); y+=6; }
+      d.setFont('helvetica','normal'); d.setFontSize(8.5); d.setTextColor(100,112,138);
+      d.text(d.splitTextToSize(`${P.modalidade==='ENVIO'?'O aparelho é enviado':'O aparelho é entregue pela loja parceira'} com o app NexumCell instalado, que pode restringir o uso do aparelho em caso de atraso, conforme o contrato. O contrato completo, com todas as condições desta proposta, é enviado para assinatura antes da entrega. Pagando até o vencimento, há desconto em cada parcela. O seguro, quando escolhido, é contratado com a seguradora parceira. Esta proposta não substitui o contrato.`,W-2*M),M,y);
+      d.setDrawColor(230,233,240); d.line(M,284,W-M,284); d.text(`${P.empresa} · documento gerado em ${new Date().toLocaleString('pt-BR')}`,M,289);
+      d.save(`proposta-nexumcell-${P.numero}.pdf`); };
+    if(window.jspdf?.jsPDF) return go(); const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload=go; s.onerror=()=>toast('Não foi possível gerar o PDF agora.'); document.head.appendChild(s); }
+  (async()=>{
+    if(!t||!API){ $('#hero').innerHTML='<small>Proposta</small><h1>Link inválido</h1>'; $('#app').innerHTML=estado(SV.x,'var(--badbg)','Não encontramos esta proposta','Confira se o link está completo ou peça um novo ao Comercial NexumCell.'); return; }
+    try{ P=await chamar({acao:'proposta',qr:true}); }catch(e){ $('#hero').innerHTML='<small>Proposta</small><h1>Não foi possível abrir</h1>'; $('#app').innerHTML=estado(SV.x,'var(--badbg)','Não foi possível abrir a proposta',esc(e.message)); return; }
+    pintar();
+  })();
 })();
 </script></body></html>
