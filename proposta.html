@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sua proposta · NexumCell</title><meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A1733;--bg:#F4F4F8;--line:#E2E1EC;--txt:#1B1A2E;--mut:#696784;--pri:#1A5CFF;--gold:#E2B33B;--ok:#0E8A5F;--bad:#B91C1C;--f:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--f);color:var(--txt);background:var(--bg);line-height:1.5}
+header{background:var(--ink);color:#fff;padding:18px 16px 26px}.w{max-width:680px;margin:0 auto}
+.logo{font-weight:800;letter-spacing:.06em}.logo b{color:var(--gold)}h1{font-size:26px;margin:10px 0 4px}header p{margin:0;opacity:.85}
+main{padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border-bottom:1px solid var(--line)}td.r{text-align:right;white-space:nowrap}
+.tot td{font-weight:800;border:0}.cond{background:var(--ink);color:#fff;border-radius:16px;padding:16px;text-align:center}.cond b{color:var(--gold);font-size:22px}
+.btn{display:block;width:100%;border:0;border-radius:14px;font:700 16px var(--f);padding:15px;cursor:pointer;margin-top:10px}.sim{background:var(--ok);color:#fff}.nao{background:#fff;color:var(--bad);border:2px solid #F3C4C4}.pdf{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.mut{color:var(--mut);font-size:13px}.fim{text-align:center;padding:26px 16px}.fim .ic{font-size:46px}textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
+</style></head><body>
+<header><div class="w"><div class="logo">NEXUM<b>CELL</b></div><h1 id="tt">Sua proposta</h1><p id="st">Carregando…</p></div></header>
+<main class="w" id="app"></main>
+<script src="nexumcell-config.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s), esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const brl=n=>'R$ '+(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.'), dt=iso=>String(iso||'').slice(0,10).split('-').reverse().join('/');
+  const t=new URLSearchParams(location.search).get('t')||'', API=String(window.NEXUMCELL_SERVIDOR||'').replace(/\/$/,'');
+  const chamar=async(d)=>{ const r=await fetch(API+'/api/comercial-cliente',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t,...d})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.erro||'Não foi possível agora.'); return j; };
+  let P=null;
+  function pdf(){
+    const go=()=>{ const J=window.jspdf.jsPDF, d=new J({unit:'mm',format:'a4'}); let y=18;
+      d.setFillColor(10,23,51); d.rect(0,0,210,30,'F'); d.setTextColor(255,255,255); d.setFontSize(16); d.text(`${P.empresa} · Proposta nº ${P.numero}`,15,18); d.setFontSize(10); d.text(`Emitida em ${new Date(P.enviadaEm).toLocaleDateString('pt-BR')} · válida por 3 dias`,15,25);
+      d.setTextColor(20,20,30); y=42; d.setFontSize(11); d.text(`Cliente: ${P.nome}${P.cpf?' · CPF '+P.cpf:''}`,15,y); y+=10;
+      P.itens.forEach(i=>{ d.text(i.nome.slice(0,80),15,y); d.text(brl(i.valor),195,y,{align:'right'}); y+=7; }); d.line(15,y-3,195,y-3);
+      d.setFontSize(12); d.text('Total',15,y+3); d.text(brl(P.total),195,y+3,{align:'right'}); y+=14;
+      d.setFontSize(11); d.text(`Entrada: ${brl(P.entrada)}`,15,y); y+=7; d.text(`Parcelas: ${P.n}x de ${brl(P.parcela)} (1º vencimento ${dt(P.venc)})`,15,y); y+=7; d.text(`Total a prazo: ${brl(P.totalPrazo)}`,15,y); y+=7;
+      d.text(P.modalidade==='ENVIO'?'Entrega: envio com o app NexumCell já instalado (trava do aparelho).':'Entrega: pela loja parceira, com instalação do app NexumCell.',15,y); y+=12;
+      d.setFontSize(9); d.setTextColor(90); d.text(d.splitTextToSize('O aparelho é vendido a prazo com o app NexumCell (trava por falta de pagamento, conforme o contrato). O contrato completo é enviado para assinatura antes do envio. Pagando até o vencimento você tem desconto em cada parcela. O seguro, quando escolhido, é contratado à parte com a seguradora.',180),15,y);
+      d.save(`proposta-nexumcell-${P.numero}.pdf`); };
+    if(window.jspdf?.jsPDF) return go(); const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload=go; document.head.appendChild(s); }
+  function fim(ic,tit,txt){ $('#app').innerHTML=`<div class="card fim"><div class="ic">${ic}</div><h2>${tit}</h2><p>${txt}</p></div>`; }
+  async function iniciar(){
+    if(!t||!API){ $('#st').textContent='Link inválido.'; return; }
+    try{ P=await chamar({acao:'proposta'}); }catch(e){ $('#st').textContent=e.message; return; }
+    $('#tt').textContent=`Olá, ${String(P.nome).split(' ')[0]}! Esta é a sua proposta`; $('#st').textContent=`Proposta nº ${P.numero} · ${P.empresa}`;
+    const corpo=`<div class="card"><table>${P.itens.map(i=>`<tr><td>${esc(i.nome)}</td><td class="r">${brl(i.valor)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="r">${brl(P.total)}</td></tr></table></div>
+      <div class="cond">Entrada <b>${brl(P.entrada)}</b><br>+ <b>${P.n}x de ${brl(P.parcela)}</b><div class="mut" style="color:#C9D4EE">1º vencimento ${dt(P.venc)} · total a prazo ${brl(P.totalPrazo)}</div></div>
+      <p class="mut">${P.modalidade==='ENVIO'?'O celular é enviado com o app NexumCell já instalado. Antes do envio você recebe o contrato para assinar pelo celular.':'A loja entrega o celular e instala o app NexumCell na hora.'} Pagando até o vencimento, você tem desconto em cada parcela.</p>
+      <button class="btn pdf" id="bPdf">Baixar a proposta em PDF</button>`;
+    if(P.resposta==='CONCORDO') return $('#app').innerHTML=corpo+'<div class="card fim"><div class="ic">✅</div><h2>Você concordou com esta proposta</h2><p>Agora a loja prepara o seu celular. Qualquer dúvida, fale pelo WhatsApp.</p></div>', $('#bPdf').onclick=pdf;
+    if(P.resposta==='NAO_CONCORDO') return fim('❌','Proposta não aceita','Esta proposta foi cancelada. Se quiser outra condição, responda no WhatsApp da NexumCell.');
+    if(P.vencida) return fim('⏰','Proposta vencida','Peça uma nova proposta ao Comercial NexumCell pelo WhatsApp.');
+    $('#app').innerHTML=corpo+`<button class="btn sim" id="bSim">Concordo</button><button class="btn nao" id="bNao">Não concordo</button>`;
+    $('#bPdf').onclick=pdf;
+    $('#bSim').onclick=async()=>{ if(!confirm('Confirmar que você concorda com esta proposta?')) return; try{ await chamar({acao:'responder',concordo:true}); fim('✅','Obrigado!','Você concordou com a proposta. Agora a loja prepara o seu celular e manda o contrato para você assinar.'); }catch(e){ alert(e.message); } };
+    $('#bNao').onclick=()=>{ $('#app').insertAdjacentHTML('beforeend','<div class="card" id="nz"><b>Conte o motivo (opcional)</b><textarea id="mot" rows="3" placeholder="Ex.: queria uma parcela menor"></textarea><button class="btn nao" id="bNao2">Confirmar: não concordo</button></div>'); $('#bNao').remove();
+      $('#bNao2').onclick=async()=>{ try{ await chamar({acao:'responder',concordo:false,motivo:$('#mot').value}); fim('👍','Tudo bem','A proposta foi cancelada. Se quiser outra condição, responda no WhatsApp que o Comercial monta uma nova.'); }catch(e){ alert(e.message); } }; };
+  }
+  iniciar();
+})();
+</script></body></html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escolha o seu celular · NexumCell</title><meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A1733;--bg:#F4F4F8;--line:#E2E1EC;--txt:#1B1A2E;--mut:#696784;--pri:#1A5CFF;--gold:#E2B33B;--ok:#0E8A5F;--f:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--f);color:var(--txt);background:var(--bg);line-height:1.5}
+header{background:var(--ink);color:#fff;padding:18px 16px 26px}.w{max-width:760px;margin:0 auto}
+.logo{font-weight:800;letter-spacing:.06em}.logo b{color:var(--gold)}h1{font-size:26px;margin:10px 0 4px}header p{margin:0;opacity:.85}
+main{padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+h2{font-size:17px;margin:0 0 10px}.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.mod{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit}
+.mod small{color:var(--mut);display:block}.mod b{display:block;font-size:15px}.mod .p{display:block;color:var(--pri);font-weight:700;margin-top:4px}
+.mod.on{border-color:var(--pri);background:#EEF3FF}.mod.nao{opacity:.45}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;background:#fff}
+.chip input{width:18px;height:18px;accent-color:var(--pri)}
+input[type=text],input[inputmode]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--pri);color:#fff;font:700 16px var(--f);padding:15px;cursor:pointer}.btn:disabled{opacity:.5}
+.res{background:var(--ink);color:#fff;border-radius:16px;padding:16px}.res b{color:var(--gold)}.mut{color:var(--mut);font-size:13px}
+.ok{text-align:center;padding:30px 16px}.ok .ic{font-size:46px}
+</style></head><body>
+<header><div class="w"><div class="logo">NEXUM<b>CELL</b></div><h1 id="tt">Escolha o seu celular</h1><p id="st">Carregando…</p></div></header>
+<main class="w" id="app"></main>
+<script src="nexumcell-config.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s), esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const brl=n=>'R$ '+(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const t=new URLSearchParams(location.search).get('t')||'', API=String(window.NEXUMCELL_SERVIDOR||'').replace(/\/$/,'');
+  const chamar=async(d)=>{ const r=await fetch(API+'/api/comercial-cliente',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t,...d})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.erro||'Não foi possível agora.'); return j; };
+  let D=null, sel=null;
+  function pinta(){
+    const ap=D.aparelhos.find(a=>a.id===sel), acs=[...document.querySelectorAll('[data-ac]:checked')].map(i=>D.acessorios[+i.dataset.ac]), seg=$('#sg')?.checked?D.seguro:null;
+    const tot=(ap?ap.preco:0)+acs.reduce((s,a)=>s+a.preco,0)+(seg?seg.preco:0), ent=tot*D.entradaPct/100, n=Math.max(...D.parcelas.split(',').map(Number).filter(Boolean)), j=ap&&ap.juros!=null?+ap.juros:D.jurosPadrao, p=(tot*(1+j/100)-ent)/n;
+    $('#res').innerHTML=ap?`Você escolheu <b>${esc(ap.marca+' '+ap.modelo+' '+ap.capacidade)}</b>${acs.length?' + '+acs.map(a=>esc(a.nome)).join(', '):''}${seg?' + seguro':''}<br>Exemplo: entrada a partir de <b>${brl(ent)}</b> + ${n}x de <b>${brl(p)}</b><div class="mut" style="color:#C9D4EE;margin-top:6px">O valor final, com o frete, vem na proposta do Comercial.</div>`:'Toque no celular que você quer.';
+    $('#ok').disabled=!ap;
+  }
+  async function iniciar(){
+    if(!t||!API){ $('#st').textContent='Link inválido.'; return; }
+    try{ D=await chamar({acao:'escolha'}); }catch(e){ $('#st').textContent=e.message; return; }
+    $('#tt').textContent=`Olá, ${D.nome}! Escolha o seu celular`; $('#st').textContent=D.limite?`Crédito aprovado. Os modelos em destaque cabem no seu limite.`:'Crédito aprovado. Escolha o modelo e os acessórios.';
+    sel=D.escolha?.catalogoId||null;
+    $('#app').innerHTML=`<div class="card"><h2>1. O celular</h2><div class="mods">${D.aparelhos.map(a=>`<button class="mod ${a.cabe?'':'nao'} ${a.id===sel?'on':''}" data-id="${a.id}" type="button"><small>${esc(a.marca)}</small><b>${esc(a.modelo)} ${esc(a.capacidade)}</b><span class="p">${brl(a.preco)}</span>${a.cabe?'':'<small>precisa de entrada maior</small>'}</button>`).join('')}</div></div>
+      <div class="card"><h2>2. Acessórios (opcional)</h2><div class="chips">${D.acessorios.map((a,k)=>`<label class="chip"><input type="checkbox" data-ac="${k}" ${(D.escolha?.acessorios||[]).some(x=>x.nome===a.nome)?'checked':''}> ${esc(a.nome)} · ${brl(a.preco)}</label>`).join('')}
+        ${D.seguro?`<label class="chip"><input type="checkbox" id="sg" ${D.escolha?.seguro?'checked':''}> ${esc(D.seguro.nome)} · ${brl(D.seguro.preco)}</label>`:''}</div></div>
+      <div class="card"><h2>3. Onde você vai receber</h2><input inputmode="numeric" id="cep" placeholder="CEP" maxlength="9" value="${esc(D.escolha?.cep||'')}"><div class="mut" id="end" style="margin-top:6px"></div></div>
+      <div class="res" id="res"></div><button class="btn" id="ok" style="margin-top:14px" disabled>Enviar a minha escolha</button>
+      <p class="mut" style="text-align:center">O celular chega com o app NexumCell já instalado. Depois de enviar, o Comercial manda a proposta completa para você aceitar.</p>`;
+    document.querySelectorAll('.mod').forEach(b=>b.onclick=()=>{ sel=b.dataset.id; document.querySelectorAll('.mod').forEach(x=>x.classList.toggle('on',x===b)); pinta(); });
+    document.querySelectorAll('[data-ac],#sg').forEach(i=>i.onchange=pinta);
+    $('#cep').oninput=async e=>{ const c=e.target.value.replace(/\D/g,''); if(c.length!==8) return $('#end').textContent=''; try{ const j=await (await fetch('https://viacep.com.br/ws/'+c+'/json/')).json(); $('#end').textContent=j.erro?'CEP não encontrado.':`${j.logradouro||''} ${j.bairro?'· '+j.bairro:''} · ${j.localidade}/${j.uf}`; }catch(er){} };
+    if($('#cep').value) $('#cep').dispatchEvent(new Event('input'));
+    $('#ok').onclick=async()=>{ const b=$('#ok'); b.disabled=true; b.textContent='Enviando…';
+      try{ await chamar({acao:'escolher',catalogoId:sel,acessorios:[...document.querySelectorAll('[data-ac]:checked')].map(i=>D.acessorios[+i.dataset.ac].nome),seguro:!!$('#sg')?.checked,cep:$('#cep').value,endereco:$('#end').textContent});
+        $('#app').innerHTML='<div class="card ok"><div class="ic">✅</div><h2>Escolha enviada!</h2><p>O Comercial NexumCell já recebeu e vai mandar a proposta completa pelo WhatsApp.</p></div>'; }
+      catch(e){ alert(e.message); b.disabled=false; b.textContent='Enviar a minha escolha'; } };
+    pinta();
+  }
+  iniciar();
+})();
+</script></body></html>
