@@ -10,7 +10,7 @@ header{background:var(--ink);color:#fff;padding:18px 16px 26px}.w{max-width:680p
 .logo{font-weight:800;letter-spacing:.06em}.logo b{color:var(--gold)}h1{font-size:26px;margin:10px 0 4px}header p{margin:0;opacity:.85}
 main{padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border-bottom:1px solid var(--line)}td.r{text-align:right;white-space:nowrap}
-.tot td{font-weight:800;border:0}.cond{background:var(--ink);color:#fff;border-radius:16px;padding:16px;text-align:center}.cond b{color:var(--gold);font-size:22px}
+.tot td{font-weight:800;border:0}.cond{background:var(--ink);color:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px}.cond b{color:var(--gold);font-size:22px}
 .btn{display:block;width:100%;border:0;border-radius:14px;font:700 16px var(--f);padding:15px;cursor:pointer;margin-top:10px}.sim{background:var(--ok);color:#fff}.nao{background:#fff;color:var(--bad);border:2px solid #F3C4C4}.pdf{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .mut{color:var(--mut);font-size:13px}.fim{text-align:center;padding:26px 16px}.fim .ic{font-size:46px}textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
 </style></head><body>
@@ -21,6 +21,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border
 (function(){
   const $=s=>document.querySelector(s), esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const brl=n=>'R$ '+(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.'), dt=iso=>String(iso||'').slice(0,10).split('-').reverse().join('/');
+  const pc=x=>(Number(x)||0).toFixed(2).replace('.',',')+'%';
   const t=new URLSearchParams(location.search).get('t')||'', API=String(window.NEXUMCELL_SERVIDOR||'').replace(/\/$/,'');
   const chamar=async(d)=>{ const r=await fetch(API+'/api/comercial-cliente',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t,...d})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.erro||'Não foi possível agora.'); return j; };
   let P=null;
@@ -31,6 +32,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border
       P.itens.forEach(i=>{ d.text(i.nome.slice(0,80),15,y); d.text(brl(i.valor),195,y,{align:'right'}); y+=7; }); d.line(15,y-3,195,y-3);
       d.setFontSize(12); d.text('Total',15,y+3); d.text(brl(P.total),195,y+3,{align:'right'}); y+=14;
       d.setFontSize(11); d.text(`Entrada: ${brl(P.entrada)}`,15,y); y+=7; d.text(`Parcelas: ${P.n}x de ${brl(P.parcela)} (1º vencimento ${dt(P.venc)})`,15,y); y+=7; d.text(`Total a prazo: ${brl(P.totalPrazo)}`,15,y); y+=7;
+      if(P.fin){ d.text(`Valor financiado: ${brl(P.fin.financiado)} · juros ${pc(P.fin.iam)} a.m. (${pc(P.fin.iaa)} a.a.) · IOF est. ${brl(P.fin.iof)}`,15,y); y+=7; d.setFont(undefined,'bold'); d.text(`CET: ${pc(P.fin.cetM)} ao mês · ${pc(P.fin.cetA)} ao ano`,15,y); d.setFont(undefined,'normal'); y+=7; }
       d.text(P.modalidade==='ENVIO'?'Entrega: envio com o app NexumCell já instalado (trava do aparelho).':'Entrega: pela loja parceira, com instalação do app NexumCell.',15,y); y+=12;
       d.setFontSize(9); d.setTextColor(90); d.text(d.splitTextToSize('O aparelho é vendido a prazo com o app NexumCell (trava por falta de pagamento, conforme o contrato). O contrato completo é enviado para assinatura antes do envio. Pagando até o vencimento você tem desconto em cada parcela. O seguro, quando escolhido, é contratado à parte com a seguradora.',180),15,y);
       d.save(`proposta-nexumcell-${P.numero}.pdf`); };
@@ -46,6 +48,12 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border
     $('#tt').textContent=`Olá, ${String(P.nome).split(' ')[0]}! Esta é a sua proposta`; $('#st').textContent=`Proposta nº ${P.numero} · ${P.empresa}`;
     const corpo=`<div class="card"><table>${P.itens.map(i=>`<tr><td>${esc(i.nome)}</td><td class="r">${brl(i.valor)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="r">${brl(P.total)}</td></tr></table></div>
       <div class="cond">Entrada <b>${brl(P.entrada)}</b><br>+ <b>${P.n}x de ${brl(P.parcela)}</b><div class="mut" style="color:#C9D4EE">1º vencimento ${dt(P.venc)} · total a prazo ${brl(P.totalPrazo)}</div></div>
+      ${P.fin?`<div class="card"><h2 style="margin:0 0 8px;font-size:16px">Custos do crédito</h2><table>
+        <tr><td>Valor financiado</td><td class="r">${brl(P.fin.financiado)}</td></tr>
+        <tr><td>Taxa de juros</td><td class="r">${pc(P.fin.iam)} ao mês · ${pc(P.fin.iaa)} ao ano</td></tr>
+        <tr><td>IOF (estimado)</td><td class="r">${brl(P.fin.iof)}</td></tr>
+        <tr class="tot"><td>Custo Efetivo Total (CET)</td><td class="r">${pc(P.fin.cetM)} ao mês · ${pc(P.fin.cetA)} ao ano</td></tr></table>
+        <p class="mut" style="margin:8px 0 0">O CET reúne juros e encargos do financiamento. Os mesmos números aparecem no contrato.</p></div>`:''}
       <p class="mut">${P.modalidade==='ENVIO'?'O celular é enviado com o app NexumCell já instalado. Antes do envio você recebe o contrato para assinar pelo celular.':'A loja entrega o celular e instala o app NexumCell na hora.'} Pagando até o vencimento, você tem desconto em cada parcela.</p>
       <button class="btn pdf" id="bPdf">Baixar a proposta em PDF</button>`;
     if(P.resposta==='CONCORDO'){ $('#app').innerHTML=corpo+(P.entradaPaga?'<div class="card fim"><div class="ic">✅</div><h2>Entrada recebida</h2><p>Agora a loja instala o app NexumCell, manda o contrato para você assinar e envia o celular.</p></div>':P.pix?pixHtml(P.pix):'<div class="card fim"><div class="ic">✅</div><h2>Você concordou com esta proposta</h2><p>O Comercial vai combinar o pagamento da entrada com você pelo WhatsApp.</p></div>'); $('#bPdf').onclick=pdf; ligaPix(); return; }
