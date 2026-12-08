@@ -137,7 +137,7 @@ footer a{color:var(--mut)}
 // mantém o link do vendedor (v, vn), da loja (l), da simulação (a, e) e da indicação (ind) até a pré-análise
 (function(){
   const q=new URLSearchParams(location.search), f=new URLSearchParams(); f.set('pre','');
-  ['a','e','l','v','vn','ind','demo'].forEach(k=>{ if(q.has(k)) f.set(k,q.get(k)); });
+  ['a','e','l','v','vn','ind','demo','c'].forEach(k=>{ if(q.has(k)) f.set(k,q.get(k)); });
   const ind=String(q.get('ind')||'').toUpperCase();
   if(/^N[A-Z]{7}$/.test(ind)){ f.set('ind',ind); const el=document.getElementById('ind'); el.style.display='block'; el.textContent='Você foi indicado por um cliente NexumCell. Faça sua pré-análise pelo botão abaixo.'; }
   else f.delete('ind');
