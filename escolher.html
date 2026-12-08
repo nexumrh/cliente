@@ -4,10 +4,10 @@
 <link rel="icon" href="favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0A1733;--bg:#F4F4F8;--line:#E2E1EC;--txt:#1B1A2E;--mut:#696784;--pri:#1A5CFF;--gold:#E2B33B;--ok:#0E8A5F;--f:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root{--ink:#0A1733;--bg:#F4F4F8;--line:#E2E1EC;--txt:#1B1A2E;--mut:#696784;--pri:#1A5CFF;--ok:#0E8A5F;--f:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box}body{margin:0;font-family:var(--f);color:var(--txt);background:var(--bg);line-height:1.5}
 header{background:var(--ink);color:#fff;padding:18px 16px 26px}.w{max-width:760px;margin:0 auto}
-.logo{font-weight:800;letter-spacing:.06em}.logo b{color:var(--gold)}h1{font-size:26px;margin:10px 0 4px}header p{margin:0;opacity:.85}
+.logo{display:flex;align-items:center;gap:8px}.logo img{height:22px;width:auto;display:block}.logo i{width:2px;height:22px;background:#2B7BFF;border-radius:2px}.logo span{font-size:19px;font-weight:600;color:#8FB4FF;line-height:1}h1{font-size:26px;margin:10px 0 4px}header p{margin:0;opacity:.85}
 main{padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 h2{font-size:17px;margin:0 0 10px}.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .mod{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit}
@@ -17,10 +17,10 @@ h2{font-size:17px;margin:0 0 10px}.mods{display:grid;grid-template-columns:repea
 .chip input{width:18px;height:18px;accent-color:var(--pri)}
 input[type=text],input[inputmode]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit}
 .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--pri);color:#fff;font:700 16px var(--f);padding:15px;cursor:pointer}.btn:disabled{opacity:.5}
-.res{background:var(--ink);color:#fff;border-radius:16px;padding:16px}.res b{color:var(--gold)}.mut{color:var(--mut);font-size:13px}
+.res{background:linear-gradient(135deg,#0A1733,#13234A);color:#fff;border-radius:16px;padding:16px}.res b{color:#C9DAFF}.mut{color:var(--mut);font-size:13px}
 .ok{text-align:center;padding:30px 16px}.ok .ic{font-size:46px}
 </style></head><body>
-<header><div class="w"><div class="logo">NEXUM<b>CELL</b></div><h1 id="tt">Escolha o seu celular</h1><p id="st">Carregando…</p></div></header>
+<header><div class="w"><div class="logo"><img src="logo-nexum.webp" alt="NEXUM"><i></i><span>CELL</span></div><h1 id="tt">Escolha o seu celular</h1><p id="st">Carregando…</p></div></header>
 <main class="w" id="app"></main>
 <script src="nexumcell-config.js"></script>
 <script>
@@ -53,7 +53,7 @@ input[type=text],input[inputmode]{width:100%;border:1px solid var(--line);border
     if($('#cep').value) $('#cep').dispatchEvent(new Event('input'));
     $('#ok').onclick=async()=>{ const b=$('#ok'); b.disabled=true; b.textContent='Enviando…';
       try{ await chamar({acao:'escolher',catalogoId:sel,acessorios:[...document.querySelectorAll('[data-ac]:checked')].map(i=>D.acessorios[+i.dataset.ac].nome),seguro:!!$('#sg')?.checked,cep:$('#cep').value,endereco:$('#end').textContent});
-        $('#app').innerHTML='<div class="card ok"><div class="ic">✅</div><h2>Escolha enviada!</h2><p>O Comercial NexumCell já recebeu e vai mandar a proposta completa pelo WhatsApp.</p></div>'; }
+        $('#app').innerHTML='<div class="card ok"><div class="ic" style="width:64px;height:64px;border-radius:50%;background:#E9F7F1;display:grid;place-items:center;margin:0 auto 10px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0E8A5F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2>Escolha enviada!</h2><p>O Comercial NexumCell já recebeu e vai mandar a proposta completa pelo WhatsApp.</p></div>'; }
       catch(e){ alert(e.message); b.disabled=false; b.textContent='Enviar a minha escolha'; } };
     pinta();
   }
