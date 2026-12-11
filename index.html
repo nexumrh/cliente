@@ -1155,21 +1155,100 @@ function formPromessa(tk){
       openModal(`<div class="center"><div class="ic ok">${svg('<path d="M20 6 9 17l-5-5"/>')}</div><h2>Promessa registrada</h2><p>Combinado: você paga <b>${brl(r.valor)}</b> até <b>${fmtD(r.data)}</b>. O celular é liberado em instantes (se estiver sem internet, assim que conectar).</p></div>`); telaContratos();
     }catch(e){ $('#prMsg').textContent=e.message; $('#prBtn').disabled=false; } };
 }
-/* ---------- carnê digital (todas as parcelas em aberto, com PIX de cada uma) ---------- */
+/* ---------- carnê de pagamento (todas as parcelas em aberto: boleto com código de barras e PIX de cada uma) ---------- */
+// código de barras do boleto no padrão bancário (Intercalado 2 de 5, 44 números), desenhado em SVG
+function barrasItf(cod){ cod=String(cod||'').replace(/\D/g,''); if(cod.length!==44) return '';
+  const P=['nnwwn','wnnnw','nwnnw','wwnnn','nnwnw','wnwnn','nwwnn','nnnww','wnnwn','nwnwn'], N=1, W=3; let x=0, r='';
+  const barra=(w,preta)=>{ if(preta) r+=`<rect x="${x}" y="0" width="${w}" height="50"/>`; x+=w; };
+  [N,N,N,N].forEach((w,i)=>barra(w,i%2===0));
+  for(let i=0;i<44;i+=2){ const a=P[+cod[i]], b=P[+cod[i+1]]; for(let k=0;k<5;k++){ barra(a[k]==='w'?W:N,true); barra(b[k]==='w'?W:N,false); } }
+  barra(W,true); barra(N,false); barra(N,true);
+  return `<svg class="barras" viewBox="0 0 ${x} 50" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-label="Código de barras do boleto">${r}</svg>`; }
+// código de barras a partir da linha digitável (47 números), quando o servidor não mandou o código pronto
+function barrasDaLinha(l){ l=String(l||'').replace(/\D/g,''); if(l.length!==47) return ''; return l.slice(0,4)+l[32]+l.slice(33,47)+l.slice(4,9)+l.slice(10,20)+l.slice(21,31); }
+function linhaFmt(l){ l=String(l||'').replace(/\D/g,''); if(l.length!==47) return esc(l); return `${l.slice(0,5)}.${l.slice(5,10)} ${l.slice(10,15)}.${l.slice(15,21)} ${l.slice(21,26)}.${l.slice(26,32)} ${l[32]} ${l.slice(33)}`; }
 function carne(tk){
-  const ap=S.aps[tk], ps=(ap.parcelas||[]).filter(p=>!p.pago), N=(ap.parcelas||[]).length, desc=+ap.descontoPct||0;
+  const ap=S.aps[tk], ps=(ap.parcelas||[]).filter(p=>!p.pago).sort((a,b)=>a.n-b.n), N=(ap.parcelas||[]).length, desc=+ap.descontoPct||0;
+  if(!ps.length) return toast('Não há parcelas em aberto neste contrato.');
   const cpfPag=(()=>{ let c=''; try{ c=sessionStorage.getItem('nxc_cpf')||localStorage.getItem('nxc_cpf')||''; }catch(e){} c=String(c).replace(/\D/g,''); return c.length===11?c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):''; })();
-  const blocos=ps.map(p=>{ let cod=''; try{ cod=brcode(ap,+p.valor,`NXC${ap.vendaNumero}P${p.n}`)||''; }catch(e){}
-    let qr=''; try{ if(cod){ const q=qrcode(0,'M'); q.addData(cod); q.make(); qr=q.createSvgTag({cellSize:2,margin:1,scalable:true}); } }catch(e){}
-    return `<div class="bl"><div class="esq"><b>${esc(ap.recebedor||'NexumCell')}</b><span>Contrato nº ${esc(ap.vendaNumero)}</span><span>Parcela <b>${p.n}/${N}</b></span><span>Vencimento <b>${fmtD(p.venc)}</b></span><span class="vl">${brl(p.valor)}</span></div>
-      <div class="dir"><div class="info"><b>${esc(ap.clienteNome||'')}</b>${cpfPag?` · CPF ${cpfPag}`:''} · ${esc((ap.marca||'')+' '+(ap.modelo||''))}<br>Parcela ${p.n} de ${N} · vence em <b>${fmtD(p.venc)}</b> · valor <b>${brl(p.valor)}</b>${desc?`<br>Pagando até o dia anterior ao vencimento: <b>${brl(p.valor*(1-desc/100))}</b> (${desc}% de desconto, pelo app)`:''}<br>Depois do vencimento: multa de ${ap.multaPct||0}% + juros de ${String(ap.moraDiaPct||0).replace('.',',')}% ao dia.
-        ${cod?`<div class="cod">PIX copia e cola: ${esc(cod)}</div>`:''}${p.asaasLink?`<div class="cod">Boleto: ${esc(p.asaasLink)}</div>`:''}</div>${qr?`<div class="qr">${qr}<small>PIX</small></div>`:''}</div></div>`; }).join('');
-  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Carnê — contrato ${esc(ap.vendaNumero)}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:A4;margin:10mm}body{font-family:Arial,sans-serif;color:#111;margin:14px}h1{font-size:17px;margin:0 0 4px}.sub{color:#555;font-size:12px;margin-bottom:12px}
-    .bl{display:flex;border:1px dashed #888;margin-bottom:8px;page-break-inside:avoid;font-size:11.5px}.esq{width:150px;border-right:1px dashed #888;padding:8px;display:flex;flex-direction:column;gap:3px}.esq .vl{font-size:16px;font-weight:bold;margin-top:4px}
-    .dir{flex:1;display:flex;gap:8px;padding:8px}.info{flex:1;line-height:1.5}.cod{font-family:monospace;font-size:8.5px;word-break:break-all;color:#333;margin-top:4px}.qr{width:96px;text-align:center}.qr svg{width:96px;height:96px}.qr small{display:block;color:#555}
-    button{padding:10px 16px;margin:10px 0;font-size:15px}@media print{button{display:none}}</style></head><body>
-    <h1>Carnê — ${esc((ap.marca||'')+' '+(ap.modelo||''))} · contrato nº ${esc(ap.vendaNumero)}</h1><div class="sub">Pagador: ${esc(ap.clienteNome||'')}${cpfPag?' · CPF '+cpfPag:''} · ${esc(ap.lojaNome||'')}${ap.lojaTelefone?' · '+esc(ap.lojaTelefone):''} · ${ps.length} parcela(s) em aberto · gerado em ${new Date().toLocaleString('pt-BR')}</div>
-    <button onclick="print()">Imprimir / salvar em PDF</button>${blocos}<p class="sub">Os valores podem mudar se houver atraso, acordo ou troca do vencimento. Confira sempre no app antes de pagar.</p></body></html>`;
+  const benef=esc(ap.recebedor||'NexumCell'), pagador=esc(ap.clienteNome||''), aparelho=esc(((ap.marca||'')+' '+(ap.modelo||'')).trim()), contrato=esc(ap.vendaNumero||'');
+  const logo=new URL('logo-nexum.webp',location.href).href, total=ps.reduce((t,p)=>t+(+p.valor||0),0);
+  const instr=`${desc?`Pagando até o dia anterior ao vencimento, pelo app: ${desc}% de desconto.<br>`:''}Após o vencimento: multa de ${String(ap.multaPct||0).replace('.',',')}% e juros de ${String(ap.moraDiaPct||0).replace('.',',')}% ao dia.<br>Não receber após 60 dias do vencimento sem falar com a loja.`;
+  const tesoura='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>';
+  const laminas=ps.map((p,i)=>{
+    let pix=String(p.pixCopia||''); if(!pix){ try{ pix=brcode(ap,+p.valor,`NXC${ap.vendaNumero}P${p.n}`)||''; }catch(e){} }
+    let qr=''; try{ if(pix){ const q=qrcode(0,'M'); q.addData(pix); q.make(); qr=q.createSvgTag({cellSize:2,margin:0,scalable:true}); } }catch(e){}
+    const linha=String(p.boletoLinha||'').replace(/\D/g,''), barras=barrasItf(String(p.boletoBarras||'').replace(/\D/g,'')||barrasDaLinha(linha));
+    const nosso=esc(p.boletoNosso||`${ap.vendaNumero}${String(p.n).padStart(3,'0')}`), venc=fmtD(p.venc), valor=brl(p.valor), parc=`${p.n}/${N}`;
+    return `<section class="lamina">
+      <div class="canhoto"><div class="ch-t">Recibo do pagador</div>
+        <div class="cp"><small>Beneficiário</small><b>${benef}</b></div>
+        <div class="cp2"><div class="cp"><small>Parcela</small><b>${parc}</b></div><div class="cp"><small>Vencimento</small><b>${venc}</b></div></div>
+        <div class="cp"><small>Valor do documento</small><b class="v">${valor}</b></div>
+        <div class="cp"><small>Contrato</small><b>${contrato}</b></div>
+        <div class="cp"><small>Nosso número</small><b>${nosso}</b></div>
+        <div class="cp"><small>Pagador</small><b>${pagador}</b></div>
+        <div class="aut"><small>Autenticação mecânica</small></div></div>
+      <div class="corte-v">${tesoura}</div>
+      <div class="ficha">
+        <div class="fh"><div class="marca"><img src="${logo}" alt="NexumCell"><span>${benef}</span></div>${linha?`<div class="linha">${linhaFmt(linha)}</div>`:`<div class="linha sem">Pague pelo PIX ao lado ou pelo boleto no app</div>`}</div>
+        <div class="grade">
+          <div class="cp l2"><small>Local de pagamento</small><b>Pagável em qualquer banco, lotérica ou aplicativo do banco. PIX: aponte a câmera para o QR Code.</b></div><div class="cp dest"><small>Vencimento</small><b>${venc}</b></div>
+          <div class="cp l2"><small>Beneficiário</small><b>${benef}</b></div><div class="cp"><small>Nosso número</small><b>${nosso}</b></div>
+          <div class="cp"><small>Contrato</small><b>${contrato}</b></div><div class="cp"><small>Parcela</small><b>${parc}</b></div><div class="cp dest"><small>Valor do documento</small><b>${valor}</b></div>
+          <div class="cp l2 instr"><small>Instruções</small><span>${instr}</span></div><div class="cp"><small>(=) Valor cobrado</small><b>&nbsp;</b></div>
+          <div class="cp l3"><small>Pagador</small><b>${pagador}${cpfPag?` · CPF ${cpfPag}`:''}</b>${aparelho?`<span>${aparelho}${ap.lojaNome?' · '+esc(ap.lojaNome):''}</span>`:''}</div>
+        </div>
+        <div class="pe">${barras?`<div class="cb">${barras}<small>Ficha de compensação · autenticação no verso</small></div>`:`<div class="cb sem"><small>O código de barras deste boleto aparece aqui assim que a cobrança é gerada. Enquanto isso, pague pelo PIX ou abra o boleto no app.</small></div>`}
+          ${qr?`<div class="pix"><div class="qr">${qr}</div><div class="pt"><b><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2.5 9.4 5.1a2 2 0 0 0 0 2.8l1.2 1.2a2 2 0 0 0 2.8 0l1.2-1.2a2 2 0 0 0 0-2.8zM5.1 9.4 2.5 12l2.6 2.6a2 2 0 0 0 2.8 0l1.2-1.2a2 2 0 0 0 0-2.8L7.9 9.4a2 2 0 0 0-2.8 0zm13.8 0a2 2 0 0 0-2.8 0l-1.2 1.2a2 2 0 0 0 0 2.8l1.2 1.2a2 2 0 0 0 2.8 0L21.5 12zM12 21.5l2.6-2.6a2 2 0 0 0 0-2.8l-1.2-1.2a2 2 0 0 0-2.8 0l-1.2 1.2a2 2 0 0 0 0 2.8z"/></svg>Pague com PIX</b><small>PIX copia e cola</small><code>${esc(pix)}</code></div></div>`:''}</div>
+      </div></section>${(i+1)%3===0&&i<ps.length-1?'<div class="quebra"></div>':`<div class="corte-h">${tesoura}<i></i></div>`}`; }).join('');
+  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Carnê de pagamento · contrato ${contrato}</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@page{size:A4;margin:8mm}*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Helvetica Neue',Arial,sans-serif;color:#0B1530;margin:0;background:#EEF1F6;font-size:11px}
+.pagina{max-width:200mm;margin:0 auto;padding:14px 0 30px}
+.capa{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(11,21,48,.08);margin-bottom:16px}
+.capa .topo{background:linear-gradient(120deg,#0A1733,#16306B);color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.capa .topo img{height:30px}.capa .topo h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.01em}.capa .topo span{color:#B9C6E4;font-size:11.5px}
+.capa .resumo{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #E3E7EF}
+.capa .resumo div{padding:12px 18px;border-right:1px solid #E3E7EF}.capa .resumo div:last-child{border-right:0}
+.capa small,.cp small{display:block;font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:#6B7690;margin-bottom:2px}
+.capa .resumo b{font-size:14px}.capa .comop{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 18px}
+.capa .comop div{border:1px solid #E3E7EF;border-radius:10px;padding:10px 12px;line-height:1.45}.capa .comop b{display:block;font-size:11.5px;margin-bottom:2px}
+.acoes{display:flex;gap:10px;justify-content:center;margin:0 0 14px}.acoes button{border:0;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;background:#1F5FE8;color:#fff;cursor:pointer}
+.lamina{display:flex;background:#fff;height:88mm;page-break-inside:avoid;border:1px solid #CBD2DF}
+.canhoto{width:48mm;padding:8px 9px;display:flex;flex-direction:column;gap:5px;background:#F7F9FC}
+.ch-t{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#16306B;border-bottom:2px solid #16306B;padding-bottom:4px}
+.cp b{font-size:10.5px;font-weight:600;display:block;line-height:1.25}.cp b.v{font-size:15px}.cp span{display:block;color:#3A4560;font-size:9.5px;line-height:1.35;margin-top:1px}
+.cp2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.aut{margin-top:auto;border-top:1px solid #CBD2DF;padding-top:3px}
+.aut small{font-size:7.5px;color:#6B7690;text-transform:uppercase;letter-spacing:.05em}
+.corte-v{width:0;border-left:1.5px dashed #9AA4B8;position:relative;color:#6B7690}.corte-v svg{position:absolute;top:6px;left:-6px;background:#fff;transform:rotate(90deg)}
+.ficha{flex:1;display:flex;flex-direction:column;padding:8px 10px 7px;min-width:0}
+.fh{display:flex;align-items:center;gap:10px;border-bottom:2px solid #0A1733;padding-bottom:6px}
+.marca{display:flex;align-items:center;gap:7px;padding-right:10px;border-right:2px solid #0A1733;flex:none;max-width:52mm}.marca img{height:18px}.marca span{font-weight:700;font-size:11px;line-height:1.1}
+.linha{flex:1;text-align:right;font-family:'Courier New',monospace;font-weight:700;font-size:12.5px;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+.linha.sem{font-family:inherit;font-size:10.5px;color:#3A4560;font-weight:600;white-space:normal}
+.grade{display:grid;grid-template-columns:1fr 1fr 34mm;border-left:1px solid #CBD2DF;margin-top:5px}
+.grade .cp{border-right:1px solid #CBD2DF;border-bottom:1px solid #CBD2DF;padding:3px 6px}.grade .l2{grid-column:span 2}.grade .l3{grid-column:span 3}
+.grade .dest{background:#EEF3FF}.grade .dest b{font-size:12.5px;text-align:right}.grade .instr span{font-size:9px}
+.pe{display:flex;gap:10px;align-items:flex-end;margin-top:auto;padding-top:6px}
+.cb{flex:1;min-width:0}.cb .barras{width:103mm;max-width:100%;height:13mm;display:block}.cb small{font-size:7.5px;color:#6B7690;text-transform:uppercase;letter-spacing:.05em}
+.cb.sem{border:1px dashed #CBD2DF;border-radius:8px;padding:8px;align-self:stretch;display:flex;align-items:center}.cb.sem small{text-transform:none;font-size:9.5px;letter-spacing:0;color:#3A4560}
+.pix{display:flex;gap:7px;align-items:center;width:62mm;border:1px solid #CBD2DF;border-radius:8px;padding:5px}
+.pix .qr{width:22mm;height:22mm;flex:none}.pix .qr svg{width:100%;height:100%}.pt{min-width:0}.pt b{display:flex;align-items:center;gap:4px;color:#0A8F6A;font-size:10.5px}
+.pt small{font-size:7.5px;text-transform:uppercase;letter-spacing:.05em;color:#6B7690}.pt code{display:block;font-size:6.5px;word-break:break-all;color:#3A4560;max-height:16mm;overflow:hidden;line-height:1.25}
+.corte-h{display:flex;align-items:center;gap:6px;color:#6B7690;margin:6px 0}.corte-h i{flex:1;border-top:1.5px dashed #9AA4B8}
+.quebra{page-break-after:always;height:12px}.rodape{color:#6B7690;font-size:10px;text-align:center;margin-top:10px;line-height:1.5}
+@media print{body{background:#fff}.pagina{padding:0;max-width:none}.acoes{display:none}.capa{box-shadow:none;border:1px solid #CBD2DF;page-break-after:always}}
+@media (max-width:640px){.lamina{height:auto;flex-direction:column}.canhoto{width:auto}.corte-v{display:none}.grade{grid-template-columns:1fr 1fr}.grade .l3{grid-column:span 2}.pe{flex-direction:column;align-items:stretch}.pix{width:auto}.linha{white-space:normal;font-size:11px}.capa .resumo,.capa .comop{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="pagina">
+  <div class="capa"><div class="topo"><div><h1>Carnê de pagamento</h1><span>${aparelho} · contrato nº ${contrato}</span></div><img src="${logo}" alt="NexumCell"></div>
+    <div class="resumo"><div><small>Pagador</small><b>${pagador||'—'}</b>${cpfPag?`<div style="color:#6B7690;font-size:10px">CPF ${cpfPag}</div>`:''}</div><div><small>Beneficiário</small><b>${benef}</b></div><div><small>Parcelas em aberto</small><b>${ps.length} de ${N}</b></div><div><small>Total em aberto</small><b>${brl(total)}</b></div></div>
+    <div class="comop"><div><b>PIX</b>Aponte a câmera do app do banco para o QR Code da parcela ou use o PIX copia e cola.</div><div><b>Boleto</b>Pague em qualquer banco, lotérica ou app com o código de barras ou a linha digitável.</div><div><b>Dúvidas</b>${esc(ap.lojaNome||'Sua loja')}${ap.lojaTelefone?' · '+esc(ap.lojaTelefone):''}. Os valores atualizados ficam sempre no app.</div></div></div>
+  <div class="acoes"><button onclick="print()">Imprimir ou salvar em PDF</button></div>
+  ${laminas}
+  <p class="rodape">Gerado em ${new Date().toLocaleString('pt-BR')}. Os valores podem mudar se houver atraso, acordo ou troca do vencimento: confira sempre no app antes de pagar.</p>
+</div></body></html>`;
   const w=window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank'); if(!w) toast('Permita abrir janelas para baixar o carnê','err');
 }
 
