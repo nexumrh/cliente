@@ -1827,6 +1827,55 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-bio]'); i
 
 /* QR do cliente (biometria ?bio= e vídeo ?vid=): página só para a leitura, sem rodapé, idioma ou atalhos do site */
 if(/[?&](bio|vid)=/.test(location.search)){ document.body.classList.add('qr-only'); document.head.insertAdjacentHTML('beforeend','<style>body.qr-only .rodape-site,body.qr-only #chatBtn,body.qr-only #chatP,body.qr-only #lang,body.qr-only [data-lang],body.qr-only .lang-btn{display:none!important}</style>'); }
+
+/* ---------- Proteção contra golpe: conferir se um PIX ou boleto é mesmo da NexumCell antes de pagar ---------- */
+const GOLPE_IC={escudo:'<path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',alerta:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',ok:'<path d="M20 6 9 17l-5-5"/>'};
+function golpeEmv(s){ const o={}; let i=0; while(i+4<=s.length){ const id=s.slice(i,i+2), n=+s.slice(i+2,i+4); if(!/^\d{2}$/.test(id)||!(n>=0)||i+4+n>s.length) break; o[id]=s.slice(i+4,i+4+n); i+=4+n; } return o; }
+function golpeBarras(d){ if(d.length===44) return d; if(d.length===47) return d.slice(0,4)+d.slice(32,33)+d.slice(33,47)+d.slice(4,9)+d.slice(10,20)+d.slice(21,31); if(d.length===48) return d.slice(0,11)+d.slice(12,23)+d.slice(24,35)+d.slice(36,47); return ''; }
+function golpeLer(txt){ const bruto=String(txt||'').replace(/[\r\n\t]/g,'').trim();
+  if(/^000201/.test(bruto.replace(/\s/g,''))){ const c=golpeEmv(bruto); return {tipo:'pix',chave:bruto.replace(/\s/g,''),recebedor:(c['59']||'').trim(),valor:c['54']?Number(c['54']):null}; }
+  const d=onlyDig(bruto); if([44,47,48].includes(d.length)){ const b=golpeBarras(d), conv=d[0]==='8'; return {tipo:'boleto',chave:b||d,valor:b?(Number(conv?b.slice(4,15):b.slice(9,19))/100||null):null,recebedor:''}; }
+  return {tipo:'desconhecido'}; }
+function golpeRecebedor(){ for(const ap of S._aps||[]) for(const p of ap.parcelas||[]) if(!p.pago&&p.pixCopia){ const n=(golpeEmv(String(p.pixCopia).replace(/[\r\n\t]/g,'').trim())['59']||'').trim(); if(n) return n; }
+  return ((S._aps||[])[0]||{}).recebedor||'NexumCell'; }
+function golpeLocal(l){ for(const ap of S._aps||[]) for(const p of ap.parcelas||[]){ if(p.pago) continue;
+    const bate=l.tipo==='pix'?(p.pixCopia&&String(p.pixCopia).replace(/\s/g,'')===l.chave):[p.boletoLinha,p.boletoBarras].some(x=>x&&golpeBarras(onlyDig(x))===l.chave);
+    if(bate) return {confere:true,contrato:ap.vendaNumero||'',parcela:p.n,total:(ap.parcelas||[]).length,valor:p.valor,venc:p.venc,modelo:ap.modelo||''}; }
+  return null; }
+function cardGolpe(){
+  return `<div class="bk-sect">Proteção contra golpe</div><div class="card" id="golpeCard">
+    <div style="display:flex;gap:10px;align-items:flex-start"><span style="color:#0E7A4F;flex:none">${sv(GOLPE_IC.escudo)}</span><div style="font-size:14px;color:#38435C"><b>Recebeu uma cobrança por mensagem, e-mail ou ligação?</b> Confira aqui antes de pagar.</div></div>
+    <ul style="margin:10px 0 12px 18px;padding:0;font-size:13.5px;color:#38435C;line-height:1.55">
+      <li>Pague só pelo PIX gerado neste app ou pelo boleto do seu carnê.</li>
+      <li>No app do banco, antes de confirmar um PIX, veja se o recebedor é <b>${esc(golpeRecebedor())}</b>.</li>
+      <li>Desconfie de desconto muito grande, de pressa e de quem pede para pagar a outra pessoa.</li></ul>
+    <textarea id="golpeCod" rows="3" placeholder="Cole aqui o PIX copia e cola ou a linha digitável do boleto" autocomplete="off"></textarea>
+    <button class="btn gold full" data-conferirgolpe="1" style="margin-top:8px">Conferir cobrança</button>
+    <div id="golpeRes"></div></div>`;
+}
+{ const _pg=tabPagarBk, _aj=tabAjudaBk;
+  tabPagarBk=function(aps,R){ return _pg(aps,R)+cardGolpe(); };
+  tabAjudaBk=function(aps){ return _aj(aps)+cardGolpe(); }; }
+function golpeMostrar(r,l){ const box=$('#golpeRes'); if(!box) return;
+  if(r.tipo==='desconhecido'){ box.innerHTML=`<div class="aviso warn">Não reconhecemos este código. Cole o PIX copia e cola inteiro (começa com 000201) ou os números da linha digitável do boleto.</div>`; return; }
+  if(r.confere){ box.innerHTML=`<div class="aviso ok" style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none">${sv(GOLPE_IC.ok)}</span><div><b>Esta cobrança é da NexumCell.</b><br>Parcela ${esc(String(r.parcela))}${r.total?'/'+esc(String(r.total)):''}${r.contrato?' do contrato nº '+esc(String(r.contrato)):''}${r.valor!=null?', '+brl(r.valor):''}${r.venc?', vence '+fmtD(r.venc):''}.${l.tipo==='pix'?' No app do banco, confira se o recebedor é '+esc(golpeRecebedor())+'.':''}</div></div>`; return; }
+  const quem=r.recebedor||l.recebedor, val=r.valor??l.valor;
+  box.innerHTML=`<div class="aviso bad" style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none">${sv(GOLPE_IC.alerta)}</span><div><b>Não encontramos esta cobrança nos seus contratos. Não pague.</b><br>${quem?'Ela manda o dinheiro para <b>'+esc(quem)+'</b>'+(val?' ('+brl(val)+')':'')+', que não é o recebedor das suas parcelas. ':''}Pague só pelo PIX deste app ou pelo boleto do seu carnê. Se alguém está cobrando em nome da NexumCell, conte para o suporte.</div></div>
+    <button class="btn full" style="margin-top:8px" onclick="abrirChat&&abrirChat()">Contar para o suporte</button>`;
+}
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-conferirgolpe]'); if(!b) return; e.preventDefault();
+  const txt=($('#golpeCod')?.value||'').trim(), box=$('#golpeRes'); if(!box) return;
+  if(!txt){ toast('Cole o código da cobrança primeiro','err'); return; }
+  const l=golpeLer(txt); if(l.tipo==='desconhecido'){ golpeMostrar(l,l); return; }
+  const loc=golpeLocal(l); if(loc){ golpeMostrar(loc,l); return; }
+  const ap=(S._aps||[]).find(a=>servCli(a));
+  if(DEMO||!ap){ golpeMostrar({confere:false},l); return; }
+  b.disabled=true; box.innerHTML='<p class="muted" style="margin:10px 0 0">Conferindo...</p>';
+  try{ const x=await fetch(servCli(ap)+'/api/cliente-app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'conferir',token:ap.id,codigo:txt.slice(0,600)})});
+    const r=await x.json().catch(()=>({})); if(!x.ok) throw new Error(r.erro||'Não foi possível conferir agora.'); golpeMostrar(r,l); }
+  catch(err){ box.innerHTML=`<div class="aviso warn">${esc(err.message||'Não foi possível conferir agora.')} Enquanto isso, não pague cobranças que chegaram por mensagem: use o PIX deste app ou o boleto do carnê.</div>`; }
+  finally{ b.disabled=false; }
+});
 </script>
 <p class="center small rodape-site" style="margin:26px 0 18px"><a href="privacidade.html" style="color:inherit">Política de privacidade</a> · <a href="termos.html" style="color:inherit">Termos de uso</a> · <a href="ouvidoria.html" style="color:inherit">Ouvidoria</a> · <a href="seja-cliente.html" style="color:inherit">Seja cliente</a></p>
 </body>
