@@ -740,6 +740,14 @@ async function apiPre(dados){
   const r=await fetch(S.preServ+'/api/preanalise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)});
   const j=await r.json().catch(()=>({})); if(!r.ok) throw Object.assign(new Error(j.erro||'Erro '+r.status),{doServidor:true}); return j;
 }
+// pré-aprovado: comprar sem ir à loja (o Comercial da NexumCell faz a venda direta e envia o aparelho com a proteção instalada)
+function compraOnlineHtml(x){
+  const co=x.compraOnline, cep=String(co?.cep||'').replace(/^(\d{5})(\d{3})$/,'$1-$2');
+  if(co) return `<div class="card center"><b>Compra sem ir à loja solicitada</b><p>${co.vendaNumero?`O Comercial já iniciou a sua compra (nº ${esc(co.vendaNumero)}). Abra o link que chegou no seu WhatsApp para enviar o documento e fazer a biometria.`:'O Comercial da NexumCell vai falar com você pelo WhatsApp para confirmar o aparelho e a entrada.'}</p><p class="small muted">Você assina o contrato pelo link, paga a entrada pelo PIX e recebe o aparelho no CEP ${esc(cep)} com a proteção já instalada.</p><button class="btn sm" id="coLoja">Prefiro retirar na loja</button></div>`;
+  if(!S.preServ) return '';
+  return `<form class="card" id="fCo"><b>Ou compre sem ir à loja</b><p class="small muted" style="margin:4px 0 0">O Comercial da NexumCell fecha a compra com você pelo WhatsApp. Você envia o documento e faz a biometria pelo celular, assina o contrato pelo link, paga a entrada pelo PIX e recebe o aparelho em casa, com a proteção já instalada. O valor do frete aparece na proposta antes de você aceitar.</p>
+    <label>CEP para a entrega<input id="coCep" inputmode="numeric" required maxlength="9" placeholder="00000-000" autocomplete="postal-code"></label><button class="btn pri full" style="margin-top:12px">Comprar sem ir à loja</button></form>`;
+}
 async function telaPre(id){
   $('#sair').hidden=true;
   const vit0=await DB.get('publico','vitrine').catch(()=>null); S.preServ=DEMO?'':String(vit0?.servidor||'').replace(/\/$/,'');
@@ -749,10 +757,14 @@ async function telaPre(id){
     $('#app').innerHTML=`<div class="hero"><small>Pré-análise de crédito</small><b style="font-size:22px">${esc(primeiroNome(x.nome))}</b><span style="color:#C9D4EE">${esc(x.aparelho||'')} · ${esc(x.lojaNome||'')}</span></div>
       <div class="card center"><span class="badge ${st[1]}" style="font-size:15px">${st[0]}</span>${x.resposta?`<p style="margin-top:12px">${esc(x.resposta)}</p>`:'<p class="muted" style="margin-top:12px">A loja costuma responder no mesmo dia, em horário comercial.</p>'}
       <p class="small muted">Protocolo: <span class="mono">${esc(id)}</span> · enviada em ${fmtDT(x.criadoEm)}</p><p class="small muted">Guarde este link para acompanhar.</p></div>
-      ${x.status==='PRE_APROVADO'?(x.agendamento?`<div class="card center"><b>Retirada agendada</b><p>${fmtD(x.agendamento.data)} às ${esc(x.agendamento.hora)} na ${esc(x.lojaNome||'loja')}. Traga RG ou CNH.</p><button class="btn sm" id="agMudar">Mudar horário</button></div>`:'')+`<form class="card" id="fAg" ${x.agendamento?'hidden':''}><b>Agende a retirada do seu celular</b><p class="small muted" style="margin:4px 0 0">Na loja você só confirma o documento, faz a biometria, assina e leva o aparelho.</p>
+      ${x.status==='PRE_APROVADO'?(x.agendamento?`<div class="card center"><b>Retirada agendada</b><p>${fmtD(x.agendamento.data)} às ${esc(x.agendamento.hora)} na ${esc(x.lojaNome||'loja')}. Traga RG ou CNH.</p><button class="btn sm" id="agMudar">Mudar horário</button></div>`:'')+`<form class="card" id="fAg" ${x.agendamento||x.compraOnline?'hidden':''}><b>Agende a retirada do seu celular</b><p class="small muted" style="margin:4px 0 0">Na loja você só confirma o documento, faz a biometria, assina e leva o aparelho.</p>
         <div class="row" style="gap:10px"><label style="flex:1">Dia<input id="agData" type="date" min="${hoje()}" required></label><label style="flex:1">Horário<select id="agHora">${['09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00'].map(h=>`<option>${h}</option>`).join('')}</select></label></div>
-        <button class="btn gold full" style="margin-top:12px">Agendar retirada</button></form>`:''}`;
+        <button class="btn gold full" style="margin-top:12px">Agendar retirada</button></form>`+compraOnlineHtml(x):''}`;
     $('#agMudar')?.addEventListener('click',()=>{ $('#fAg').hidden=false; });
+    $('#coLoja')?.addEventListener('click',()=>{ $('#fAg').hidden=false; $('#fAg').scrollIntoView({behavior:'smooth'}); });
+    $('#coCep')?.addEventListener('input',e=>{ const d=onlyDig(e.target.value).slice(0,8); e.target.value=d.replace(/(\d{5})(\d)/,'$1-$2'); });
+    $('#fCo')?.addEventListener('submit',async e=>{ e.preventDefault(); const cep=onlyDig($('#coCep').value), b=$('#fCo button'); if(cep.length!==8) return toast('Informe o CEP com 8 números.','err');
+      b.disabled=true; try{ await apiPre({acao:'comprarOnline',id,cep}); toast('Pedido enviado ao Comercial!','ok'); telaPre(id); }catch(err){ b.disabled=false; toast(err.doServidor?err.message:'Não foi possível enviar agora. Tente de novo.','err'); } });
     $('#fAg')?.addEventListener('submit',async e=>{ e.preventDefault(); try{ if(S.preServ) await apiPre({acao:'agendar',id,data:$('#agData').value,hora:$('#agHora').value}); else await DB.set('preanalises',id,{agendamento:{data:$('#agData').value,hora:$('#agHora').value,em:Date.now()}}); toast('Retirada agendada!','ok'); telaPre(id); }catch(err){ toast(err.doServidor?err.message:'Não foi possível agendar. Fale com a loja.','err'); } });
     return; }
   const vit=vit0||{aparelhos:[],lojas:[],entradaPct:30};
