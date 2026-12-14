@@ -755,7 +755,7 @@ async function perguntar(txt){
   add('ia',r||'Não entendi bem. Você pode perguntar, por exemplo: “quanto eu devo?”, “quando vence?”, “como quito?” ou “falar com atendente”.');
 }
 function abrirChat(){
-  openModal(`<h2>Assistente NexumCell</h2><div id="chatMsgs" class="chat"><div class="bolha ia">Olá! Posso ajudar com suas parcelas, PIX, quitação, desbloqueio e pedidos. O que você precisa?</div></div>
+  openModal(`<h2>NAOMI · Assistente NexumCell</h2><div id="chatMsgs" class="chat"><div class="bolha ia">Olá! Sou a NAOMI, assistente virtual da NexumCell. Posso ajudar com suas parcelas, PIX, quitação, desbloqueio e pedidos. O que você precisa?</div></div>
     <div class="row" style="margin-top:8px;gap:6px">${['Quanto eu devo?','Quando vence?','Como quito?','Meu celular travou','Falar com atendente'].map(q=>`<button class="btn sm" data-q="${q}">${q}</button>`).join('')}</div>
     <form id="chatF" class="row" style="margin-top:10px"><input id="chatIn" placeholder="Escreva sua dúvida" style="flex:1" autocomplete="off"><button class="btn pri">Enviar</button></form>`);
   $('#chatF').onsubmit=e=>{ e.preventDefault(); const v=$('#chatIn').value.trim(); if(v){ $('#chatIn').value=''; perguntar(v); } };
@@ -1472,8 +1472,8 @@ const ES=[
  ['Conte o que aconteceu (opcional)','Cuente lo que pasó (opcional)'],['Comunicar e travar o aparelho','Denunciar y bloquear el equipo'],['Roubo','Robo'],['Furto','Hurto'],['Perda','Pérdida'],
  ['Assistência técnica','Servicio técnico'],['O que está acontecendo com o aparelho?','¿Qué le pasa al equipo?'],['Enviar pedido','Enviar pedido'],['Pedido enviado','Pedido enviado'],
  ['Novo dia de vencimento','Nuevo día de vencimiento'],['Pedir a mudança','Solicitar el cambio'],['Mudar o dia do vencimento','Cambiar el día de vencimiento'],
- ['Assistente NexumCell','Asistente NexumCell'],['Escreva sua dúvida','Escriba su duda'],['Enviar','Enviar'],['Dúvidas','Dudas'],['Quanto eu devo?','¿Cuánto debo?'],['Quando vence?','¿Cuándo vence?'],['Como quito?','¿Cómo cancelo el total?'],['Meu celular travou','Mi celular se bloqueó'],['Falar com atendente','Hablar con una persona'],
- ['Olá! Posso ajudar com suas parcelas, PIX, quitação, desbloqueio e pedidos. O que você precisa?','¡Hola! Puedo ayudar con sus cuotas, PIX, pago total, desbloqueo y pedidos. ¿Qué necesita?'],
+ ['NAOMI · Assistente NexumCell','NAOMI · Asistente NexumCell'],['Escreva sua dúvida','Escriba su duda'],['Enviar','Enviar'],['Dúvidas','Dudas'],['Quanto eu devo?','¿Cuánto debo?'],['Quando vence?','¿Cuándo vence?'],['Como quito?','¿Cómo cancelo el total?'],['Meu celular travou','Mi celular se bloqueó'],['Falar com atendente','Hablar con una persona'],
+ ['Olá! Sou a NAOMI, assistente virtual da NexumCell. Posso ajudar com suas parcelas, PIX, quitação, desbloqueio e pedidos. O que você precisa?','¡Hola! Soy NAOMI, asistente virtual de NexumCell. Puedo ayudar con sus cuotas, PIX, pago total, desbloqueo y pedidos. ¿Qué necesita?'],
  ['Sair','Salir'],['Boleto ou cartão','Boleto o tarjeta'],['Débito automático no PIX','Débito automático por PIX'],['Ativar débito automático','Activar débito automático'],['Nunca mais atrase: você paga a próxima parcela agora (com desconto) e autoriza o débito das próximas no app do seu banco. Dá para cancelar no próprio banco.','No se atrase más: paga la próxima cuota ahora (con descuento) y autoriza el débito de las siguientes en la app de su banco. Puede cancelarlo en su banco.'],['Carregando…','Cargando…'],['Obrigado!','¡Gracias!'],
  ['Celular parcelado sem cartão','Celular en cuotas sin tarjeta'],['Faça a pré-análise em 2 minutos. Entrada a partir de ','Haga el preanálisis en 2 minutos. Entrada desde '],['Nome completo','Nombre completo'],['Nascimento','Nacimiento'],
  ['Renda mensal (R$)','Ingreso mensual (R$)'],['Profissão','Profesión'],['Cidade','Ciudad'],['Qual celular você quer?','¿Qué celular quiere?'],['Ainda não sei','Todavía no sé'],['Quanto você tem de entrada (R$)?','¿Cuánto tiene de entrada (R$)?'],
@@ -1678,8 +1678,8 @@ function indique3(aps){
 /* ---------- Ajuda (assistente na própria aba) ---------- */
 function ajuda3(aps){
   const pri=aps[0], z=zapNexum(pri);
-  return cab3('Ajuda')+`<div class="wrap3"><div class="card3 chatc3"><div class="chh3"><span class="av3 b">N</span><div><b>Assistente NexumCell</b><small><i></i>Responde na hora · atendente pelo WhatsApp</small></div></div>
-    <div id="chatMsgs" class="chat3"><div class="bolha ia">Oi, ${esc(pNome(pri.clienteNome))}! Posso ajudar com parcelas, PIX, quitação, desbloqueio e pedidos. O que você precisa?</div></div>
+  return cab3('Ajuda')+`<div class="wrap3"><div class="card3 chatc3"><div class="chh3"><span class="av3 b">N</span><div><b>NAOMI · Assistente NexumCell</b><small><i></i>Responde na hora · atendente pelo WhatsApp</small></div></div>
+    <div id="chatMsgs" class="chat3"><div class="bolha ia">Oi, ${esc(pNome(pri.clienteNome))}! Sou a NAOMI, assistente virtual da NexumCell. Posso ajudar com parcelas, PIX, quitação, desbloqueio e pedidos. O que você precisa?</div></div>
     <div class="chips3 q">${['Quanto eu devo?','Quando vence?','Como quito?','Meu celular travou','Falar com atendente'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
     <form id="chatF" class="inp3"><input id="chatIn" placeholder="Escreva sua dúvida" autocomplete="off"><button aria-label="Enviar">${i3('enviar')}</button></form></div>
     <div class="sec3"><h3>Atendimento e documentos</h3><div class="card3 ops3">
