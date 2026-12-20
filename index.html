@@ -744,19 +744,24 @@ function respostaLocal(txt){
   if(/PONTO/.test(t)){ const pt=pontos(ap); return `Você tem ${pt.saldo} pontos (${brl(pt.reais)}). Use na loja como desconto em acessórios ou no próximo celular.`; }
   if(/ROUB|FURT|PERD/.test(t)) return 'Sinto muito! Toque em “Roubo, furto ou perda” no seu contrato: o aparelho é travado e mostramos o passo a passo do boletim e do bloqueio do IMEI.';
   if(/DEFEIT|QUEBR|CONSERT|GARANT|TELA/.test(t)) return 'Toque em “Meu aparelho deu defeito” e descreva o problema. O Suporte NexumCell responde por aqui e pelo WhatsApp.';
-  if(/ATENDENTE|PESSOA|HUMANO|LOJA|WHATS|FALAR/.test(t)){ const nx=NX_WHATS(), fmt=nx.replace(/^55(\d{2})(\d{5})(\d{4})$/,'($1) $2-$3'); return `Claro! Toque no botão “Falar com o Suporte NexumCell” no seu contrato${nx?' ou chame no WhatsApp '+fmt:''}. O atendimento é sempre com a NexumCell.`; }
+  if(/ATENDENTE|PESSOA|HUMANO|LOJA|WHATS|FALAR/.test(t)){
+    /* 20/12/2026: sem botão de atendente; a pessoa só é passada ao suporte na 3ª vez que pede */
+    S.pedidosAt=(S.pedidosAt||0)+1;
+    if(S.pedidosAt<3) return S.pedidosAt===1?'Eu resolvo quase tudo por aqui, na hora: quanto você deve, vencimentos, PIX, quitação e desbloqueio. Me conte com as suas palavras o que você precisa.':'Ainda quero tentar te ajudar. Escreva a sua dúvida com um pouco mais de detalhe. Se mesmo assim preferir falar com uma pessoa, escreva “atendente” mais uma vez.';
+    return passarSuporte('Certo, vou te passar para o Suporte NexumCell.'); }
   return null;
 }
+function passarSuporte(antes){ const nx=NX_WHATS(), fmt=nx.replace(/^55(\d{2})(\d{5})(\d{4})$/,'($1) $2-$3'); return `${antes} Toque no botão “Falar com o Suporte NexumCell” no seu contrato${nx?' ou chame no WhatsApp '+fmt:''}. O atendimento é sempre com a NexumCell.`; }
 async function perguntar(txt){
   const box=$('#chatMsgs'); const add=(quem,t)=>{ box.insertAdjacentHTML('beforeend',`<div class="bolha ${quem}">${esc(t)}</div>`); box.scrollTop=box.scrollHeight; };
   add('eu',txt); let r=respostaLocal(txt);
   const ap=Object.values(S.aps)[0], serv=String(ap?.servidorPix||'').trim().replace(/\/$/,'');
   if(!r&&serv.startsWith('https://')){ add('ia','…'); try{ const x=await fetch(serv+'/api/assistente',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:ap.id,pergunta:txt.slice(0,500)})}); if(x.ok) r=(await x.json()).resposta; }catch(e){} box.lastElementChild.remove(); }
-  add('ia',r||'Não entendi bem. Você pode perguntar, por exemplo: “quanto eu devo?”, “quando vence?”, “como quito?” ou “falar com atendente”.');
+  add('ia',r||passarSuporte('Não entendi bem a sua dúvida, então vou te passar para uma pessoa.'));
 }
 function abrirChat(){
   openModal(`<h2>NAOMI · Assistente NexumCell</h2><div id="chatMsgs" class="chat"><div class="bolha ia">Olá! Sou a NAOMI, assistente virtual da NexumCell. Posso ajudar com suas parcelas, PIX, quitação, desbloqueio e pedidos. O que você precisa?</div></div>
-    <div class="row" style="margin-top:8px;gap:6px">${['Quanto eu devo?','Quando vence?','Como quito?','Meu celular travou','Falar com atendente'].map(q=>`<button class="btn sm" data-q="${q}">${q}</button>`).join('')}</div>
+    <div class="row" style="margin-top:8px;gap:6px">${['Quanto eu devo?','Quando vence?','Como quito?','Meu celular travou'].map(q=>`<button class="btn sm" data-q="${q}">${q}</button>`).join('')}</div>
     <form id="chatF" class="row" style="margin-top:10px"><input id="chatIn" placeholder="Escreva sua dúvida" style="flex:1" autocomplete="off"><button class="btn pri">Enviar</button></form>`);
   $('#chatF').onsubmit=e=>{ e.preventDefault(); const v=$('#chatIn').value.trim(); if(v){ $('#chatIn').value=''; perguntar(v); } };
 }
@@ -1680,7 +1685,7 @@ function ajuda3(aps){
   const pri=aps[0], z=zapNexum(pri);
   return cab3('Ajuda')+`<div class="wrap3"><div class="card3 chatc3"><div class="chh3"><span class="av3 b">N</span><div><b>NAOMI · Assistente NexumCell</b><small><i></i>Responde na hora · atendente pelo WhatsApp</small></div></div>
     <div id="chatMsgs" class="chat3"><div class="bolha ia">Oi, ${esc(pNome(pri.clienteNome))}! Sou a NAOMI, assistente virtual da NexumCell. Posso ajudar com parcelas, PIX, quitação, desbloqueio e pedidos. O que você precisa?</div></div>
-    <div class="chips3 q">${['Quanto eu devo?','Quando vence?','Como quito?','Meu celular travou','Falar com atendente'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
+    <div class="chips3 q">${['Quanto eu devo?','Quando vence?','Como quito?','Meu celular travou'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
     <form id="chatF" class="inp3"><input id="chatIn" placeholder="Escreva sua dúvida" autocomplete="off"><button aria-label="Enviar">${i3('enviar')}</button></form></div>
     <div class="sec3"><h3>Atendimento e documentos</h3><div class="card3 ops3">
       ${z?`<div class="op3 zap3">${z}</div>`:''}
